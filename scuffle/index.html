@@ -51,8 +51,12 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .tbar .prog{height:4px;background:#BDB8AE;border-radius:2px;margin-top:5px;overflow:hidden}
 .tbar .prog>div{height:4px;background:var(--ink);width:100%;transition:width 1s linear}
 .tbar.hurry .prog>div{background:var(--warn)}.tbar.hurry .clock{color:var(--warn)}
-.arena{flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 8px 0}
+.arena{flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 8px 0;position:relative}
+.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#F4F2ED;font:700 12px/30px Oswald,sans-serif;text-align:center;letter-spacing:.5px;z-index:2;box-shadow:0 0 0 3px var(--paper)}
+.side{border:2px solid var(--sc);border-radius:10px;padding:0 5px 6px;background:var(--sbg);overflow:hidden}
+.side .tag{margin:0 -5px 5px;background:var(--sc);color:#fff;font:700 10.5px/18px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;text-align:center}
 .side{min-width:0}
+.side.c1{--sc:#A11D1D;--sbg:#F7ECEA}.side.c2{--sc:#1F4A8A;--sbg:#E9EEF6}
 .side .nm{font-family:Oswald,sans-serif;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .side .nm small{font-family:Inter,sans-serif;font-weight:500;font-size:11px;color:var(--muted);margin-left:4px}
 .hpw{position:relative;height:14px;background:#CFCAC0;border-radius:3px;overflow:hidden;margin:3px 0 5px}
@@ -61,7 +65,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .body{display:flex;gap:4px;align-items:flex-start}
 .side.right .body{flex-direction:row-reverse}
 .slots{display:flex;flex-direction:column;gap:4px}
-.slot{width:34px;height:34px;border:1px solid #A9A498;background:linear-gradient(#FBFAF7,#E6E2DA);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:20px;padding:0;position:relative}
+.slot{width:30px;height:30px;border:1px solid #A9A498;background:linear-gradient(#FBFAF7,#E6E2DA);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;position:relative}
 .slot i{position:absolute;bottom:-1px;right:1px;font-style:normal;font-size:8px;font-weight:700;color:var(--muted)}
 .slot.empty{border-style:dashed;background:transparent;opacity:.5}
 .por{position:relative;height:clamp(135px,23vh,190px);aspect-ratio:2/3;background:#C8C7C8;border:1px solid #B5B1A8;border-radius:6px;overflow:hidden;flex-shrink:0}
@@ -171,7 +175,7 @@ const T = RU ? {
   finished: "Бой окончен", invite: "Отправь другу ссылку — бой начнётся, когда он её откроет.", send_invite: "Отправить вызов",
   err: "Что-то пошло не так. Попробуй ещё раз.", no_tg: "Открой игру из Telegram: @",
   zones: ["Голова", "Грудь", "Живот", "Пояс", "Ноги"], zonesTo: ["в голову", "в грудь", "в живот", "в пояс", "по ногам"],
-  you: "ты", hitCap: "бей сюда", blkCap: "защищай", weapon: "Оружие", shield: "Щит",
+  tagMe: "Ты", tagOpp: "Соперник", you: "ты", hitCap: "бей сюда", blkCap: "защищай", weapon: "Оружие", shield: "Щит",
   pickHint: "Нажми на <b class='a'>соперника</b> — куда бить, и на <b class='b'>себя</b> — что защищать.",
   hitWord: "Бьёшь", blkWord: "Защищаешь", needPick: "Сначала выбери, куда бить и что защищать",
   sp: { wall: ["Стена", "отбивает 1 удар", "🛡"], kick: ["Подлый пинок", "сквозь защиту", "🗡️"], second: ["2-е дыхание", "+15 здоровья", "✨"] },
@@ -190,7 +194,7 @@ const T = RU ? {
   finished: "Fight over", invite: "Send your friend the link — the fight starts when they open it.", send_invite: "Send the challenge",
   err: "Something went wrong. Try again.", no_tg: "Open the game from Telegram: @",
   zones: ["Head", "Chest", "Belly", "Waist", "Legs"], zonesTo: ["the head", "the chest", "the belly", "the waist", "the legs"],
-  you: "you", hitCap: "hit here", blkCap: "protect", weapon: "Weapon", shield: "Shield",
+  tagMe: "You", tagOpp: "Opponent", you: "you", hitCap: "hit here", blkCap: "protect", weapon: "Weapon", shield: "Shield",
   pickHint: "Tap the <b class='a'>opponent</b> to choose where to hit, and <b class='b'>yourself</b> to choose what to protect.",
   hitWord: "Hitting", blkWord: "Protecting", needPick: "First choose where to hit and what to protect",
   sp: { wall: ["Wall", "stops 1 hit", "🛡"], kick: ["Sneaky kick", "ignores block", "🗡️"], second: ["Second wind", "+15 health", "✨"] },
@@ -325,7 +329,7 @@ function buildShell(f) {
   $app.innerHTML = `<div class="fight">
     <div class="top"><div class="logo">SCUFFLE</div><div class="r"><span id="hTurn"></span><span id="hWatch"></span><button class="qbtn" data-act="rules">?</button></div></div>
     <div class="tbar" id="tbar"><div class="l"><b id="stTxt"></b><span class="clock" id="clock"></span></div><div class="prog"><div id="prog"></div></div></div>
-    <div class="arena"><div class="side left" id="sideL"></div><div class="side right" id="sideR"></div></div>
+    <div class="arena"><div class="side left" id="sideL"></div><div class="vs">VS</div><div class="side right" id="sideR"></div></div>
     <div class="ctl" id="ctl">
       <div id="ctlTop"></div>
       <div class="gorow" id="goRow"><input type="text" id="shout" maxlength="60" placeholder="${esc(T.shout)}"><button class="btn" data-act="go" id="bGo">${T.go}</button></div>
@@ -363,7 +367,7 @@ function sideHtml(s, n, isMe, role, f) {
     }).join("");
   }
   const t = s.tac || { hit: 0, block: 0, spirit: 0 };
-  return `<div class="nm" style="color:${sideColor(n)}">${esc(s.name)}<small>${isMe ? "(" + T.you + ") " : ""}${T.level} ${s.level}</small></div>
+  return `<div class="nm" style="color:${sideColor(n)}">${esc(s.name)}<small>${T.level} ${s.level}</small></div>
     <div class="hpw"><div style="width:${hp}%;background:${hp > 35 ? "var(--hp)" : "var(--warn)"}"></div><span>${hp} / 100</span></div>
     <div class="body">
       <div class="slots">
@@ -441,8 +445,11 @@ function render() {
 
   const meRole = f.me && f.status === "active" ? "blk" : null;
   const oppRole = f.me && f.status === "active" ? "atk" : null;
-  setHTML(document.getElementById("sideL"), sideHtml(sd.l, sd.L, !!f.me, meRole, f));
-  setHTML(document.getElementById("sideR"), sideHtml(sd.r, sd.R, false, oppRole, f));
+  const eL = document.getElementById("sideL"), eR = document.getElementById("sideR");
+  eL.className = "side left c" + sd.L; eR.className = "side right c" + sd.R;
+  const tagL = f.me ? T.tagMe : (sd.l ? sd.l.name : ""), tagR = f.me ? T.tagOpp : (sd.r ? sd.r.name : "");
+  setHTML(eL, `<div class="tag">${esc(tagL)}</div>` + sideHtml(sd.l, sd.L, !!f.me, meRole, f));
+  setHTML(eR, `<div class="tag">${esc(tagR)}</div>` + sideHtml(sd.r, sd.R, false, oppRole, f));
 
   let top = "";
   const goRow = document.getElementById("goRow");
