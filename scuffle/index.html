@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Scuffle</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#ECEAE5;--card:#F8F7F4;--line:#C9C5BC;--ink:#141414;--muted:#5C5850;--red:#9B1B1B;--blue:#1F3A6B;--hp:#2E7D32;--warn:#B3261E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+.top{background:var(--ink);color:#F4F2ED;display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.logo{font-family:Oswald,sans-serif;font-weight:700;font-size:22px;letter-spacing:2px}
+.sub{font-size:12px;color:#B9B5AC;text-align:right}
+.wrap{padding:12px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.h{font-family:Oswald,sans-serif;font-weight:500;font-size:16px;margin:0 0 8px}
+.btn{width:100%;border:0;border-radius:6px;min-height:50px;font-family:Oswald,sans-serif;font-weight:700;font-size:20px;letter-spacing:1px;background:var(--red);color:#fff}
+.btn.dark{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-family:Inter,sans-serif;font-size:15px;font-weight:700;letter-spacing:0;min-height:44px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}
+.muted{color:var(--muted);font-size:13px}
+.chip{display:inline-block;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:3px;padding:2px 6px;margin:2px 4px 2px 0}
+.status{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#D9D5CC;font-size:13px}
+.mono{font-family:'JetBrains Mono',monospace}
+.fighters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fname{font-family:Oswald,sans-serif;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;background:var(--line);border-radius:2px;overflow:hidden;margin:4px 0}
+.bar>div{height:8px;background:var(--hp);transition:width .4s}
+.pic{background:#C8C7C8;border:1px solid #B5B1A8;border-radius:6px;height:180px;overflow:hidden;display:flex;justify-content:center}
+.pic img{height:180px;width:auto;display:block}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.colh{font-family:Oswald,sans-serif;font-weight:500;font-size:15px;text-align:center;background:#E4E1DA;border-radius:3px;padding:3px 0;margin-bottom:4px}
+.opt{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 8px;border-radius:4px;font-size:13px;text-align:left;width:100%;background:#fff;color:var(--ink);border:1px solid var(--line);margin-bottom:4px}
+.opt.on{background:var(--ink);color:#F4F2ED;border-color:var(--ink);font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;border:1.5px solid #8C887F;flex-shrink:0}
+.opt.on .dot.a{background:#C0392B;border:2px solid #F4F2ED}
+.opt.on .dot.b{background:#4A7BD0;border:2px solid #F4F2ED}
+.spec{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.spec button{min-height:34px;padding:0 10px;border-radius:4px;border:1px dashed #A8A39A;background:transparent;color:#6B675E;font-size:12px;font-weight:500}
+.spec button.ready{border:1px solid var(--ink);background:#fff;color:var(--ink);font-weight:700}
+.spec button.on{background:var(--ink);color:#F4F2ED;border:1px solid var(--ink)}
+input[type=text]{width:100%;height:38px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 10px;font-family:inherit;font-size:15px;color:var(--ink)}
+.log .ln{padding:9px 0;border-bottom:1px solid #E8E4DC;font-size:14px;line-height:1.5}
+.log .ln:last-child{border-bottom:0}
+.log .t{font-family:'JetBrains Mono',monospace;font-size:11px;background:#DCE8D6;color:#2B5A22;padding:1px 4px;border-radius:2px;margin-right:6px}
+.log .d{font-weight:700;color:var(--warn);margin-left:4px;white-space:nowrap}
+.log .d.plus{color:var(--hp)}
+.log .ln.npc{background:#FBF3D9;margin:0 -12px;padding:9px 12px}
+.result{text-align:center;padding:16px 12px}
+.result .big{font-family:Oswald,sans-serif;font-weight:700;font-size:40px;letter-spacing:2px;color:var(--red)}
+.looks{display:flex;gap:8px;margin-top:8px}
+.looks button{border:2px solid transparent;border-radius:6px;padding:0;background:#C8C7C8;width:64px;height:84px;overflow:hidden}
+.looks button.on{border-color:var(--red)}
+.looks img{height:84px}
+.prof{display:flex;gap:12px}
+.prof .pic{width:120px;height:170px;flex-shrink:0}
+.prof .pic img{height:170px}
+.recent a{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E8E4DC;color:var(--ink);text-decoration:none;font-size:14px}
+.recent a:last-child{border-bottom:0}
+.win{color:var(--hp);font-weight:700}.loss{color:var(--warn);font-weight:700}
+.center{text-align:center;padding:40px 16px}
+.err{color:var(--warn);font-size:13px;margin-top:6px;min-height:16px}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">SCUFFLE</div><div class="sub" id="topsub"></div></div>
+<div id="app"><div class="center muted">…</div></div>
+
+<script>
+const API = "https://waflhivnxgbldwcrzyua.supabase.co/functions/v1/api";
+const BOT = "ScuffleArenaBot";
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#141414"); tg.setBackgroundColor("#ECEAE5"); } catch (e) {} }
+const initData = tg ? tg.initData : "";
+const userLang = ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "en").slice(0, 2);
+const RU = /^(ru|uk|be|kk)$/.test(userLang);
+document.documentElement.lang = RU ? "ru" : "en";
+
+const T = RU ? {
+  arena: "Арена", play_bot: "Бой с ботом", challenge: "Вызвать друга", recent: "Последние бои", level: "Ур.", wins: "побед", losses: "поражений",
+  look: "Образ", weapon: "Оружие", shield: "Щит", your_turn: "Твой ход", waiting_move: "Ждём ход соперника…", waiting_opp: "Ждём соперника…",
+  spectator: "Ты зритель", turn: "Ход", attack: "Атака", block: "Защита", shout: "Боевой выкрик (необязательно)", go: "Вперёд!!!",
+  log: "Лог боя", share: "Поделиться боем", again: "Ещё бой", home: "На главную", win: "ПОБЕДА", loss: "ПОРАЖЕНИЕ", draw: "НИЧЬЯ",
+  finished: "Бой окончен", invite: "Отправь другу ссылку на бой", send_invite: "Отправить вызов",
+  wall: "Стена · 3 блока", kick: "Подлый пинок · 3 удара", second: "Второе дыхание · 4 духа",
+  hit: "Удар", blk: "Блок", spirit: "Дух", no_tg: "Открой игру из Telegram: @" , err: "Что-то пошло не так. Попробуй ещё раз.",
+  zones: ["в голову", "в грудь", "в живот", "в пояс", "по ногам"],
+  blocks: ["голова, грудь, живот", "грудь, живот, пояс", "живот, пояс, ноги", "голова, пояс, ноги", "голова, грудь, ноги"],
+  share_text: "Смотри, как мы подрались в Scuffle 😂", invite_text: "Вызываю тебя на бой в Scuffle. Посмотрим, кто кого!",
+  vs_bot: "бот", none: "Пока боёв нет. Самое время начать."
+} : {
+  arena: "Arena", play_bot: "Fight a bot", challenge: "Challenge a friend", recent: "Recent fights", level: "Lv.", wins: "wins", losses: "losses",
+  look: "Look", weapon: "Weapon", shield: "Shield", your_turn: "Your move", waiting_move: "Waiting for the opponent…", waiting_opp: "Waiting for an opponent…",
+  spectator: "You're watching", turn: "Turn", attack: "Attack", block: "Block", shout: "Battle cry (optional)", go: "Go!!!",
+  log: "Battle log", share: "Share the fight", again: "Fight again", home: "Home", win: "VICTORY", loss: "DEFEAT", draw: "DRAW",
+  finished: "Fight over", invite: "Send your friend the fight link", send_invite: "Send the challenge",
+  wall: "Wall · 3 blocks", kick: "Sneaky kick · 3 hits", second: "Second wind · 4 spirit",
+  hit: "Hit", blk: "Block", spirit: "Spirit", no_tg: "Open the game from Telegram: @", err: "Something went wrong. Try again.",
+  zones: ["to the head", "to the chest", "to the belly", "to the waist", "to the legs"],
+  blocks: ["head, chest, belly", "chest, belly, waist", "belly, waist, legs", "head, waist, legs", "head, chest, legs"],
+  share_text: "Look how we fought in Scuffle 😂", invite_text: "I challenge you to a fight in Scuffle. Let's see who wins!",
+  vs_bot: "bot", none: "No fights yet. Time to start one."
+};
+
+const IMG = { m1: "img/m1.jpg", f1: "img/f1.jpg" };
+const $app = document.getElementById("app");
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let state = { fight: null, atk: 4, blk: 0, special: null, shout: "", poll: null, busy: false };
+
+async function call(action, extra) {
+  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", "x-init-data": initData }, body: JSON.stringify(Object.assign({ action }, extra || {})) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+const haptic = (k) => { try { tg.HapticFeedback.impactOccurred(k || "light"); } catch (e) {} };
+const stopPoll = () => { if (state.poll) { clearTimeout(state.poll); state.poll = null; } };
+const botLink = (p) => `https://t.me/${BOT}?start=${p}`;
+function shareLink(url, text) {
+  const u = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, "_blank");
+}
+
+// ------------------------------------------------------------ home
+async function home() {
+  stopPoll();
+  document.getElementById("topsub").textContent = T.arena;
+  $app.innerHTML = `<div class="center muted">…</div>`;
+  let d;
+  try { d = await call("me"); } catch (e) { $app.innerHTML = `<div class="center">${esc(T.err)}</div>`; return; }
+  const p = d.player;
+  const recent = d.recent.length ? d.recent.map((f) => `<a href="#" data-id="${esc(f.id)}"><span>${esc(f.opponent || "…")}</span><span class="${f.result || ""}">${f.result ? T[f.result] : (f.status === "waiting" ? "…" : "⚔")}</span></a>`).join("") : `<div class="muted">${esc(T.none)}</div>`;
+  $app.innerHTML = `<div class="wrap">
+    <div class="card"><div class="prof">
+      <div class="pic"><img src="${IMG[p.look] || IMG.m1}" alt=""></div>
+      <div style="min-width:0">
+        <div class="fname" style="font-size:20px">${esc(p.name)}</div>
+        <div class="muted">${T.level} ${p.level} · ${p.wins} ${T.wins} · ${p.losses} ${T.losses}</div>
+        <div style="margin-top:8px"><span class="chip">${esc(p.weaponName)}</span><span class="chip">${esc(p.shieldName)}</span></div>
+        <div class="muted" style="margin-top:8px">${T.look}</div>
+        <div class="looks">${["m1", "f1"].map((k) => `<button data-look="${k}" class="${p.look === k ? "on" : ""}" aria-label="${k}"><img src="${IMG[k]}" alt=""></button>`).join("")}</div>
+      </div></div></div>
+    <button class="btn" id="bBot">${T.play_bot}</button>
+    <div style="height:8px"></div>
+    <button class="btn dark" id="bCh">${T.challenge}</button>
+    <div style="height:12px"></div>
+    <div class="card recent"><div class="h">${T.recent}</div>${recent}</div>
+  </div>`;
+  $app.querySelectorAll("[data-look]").forEach((b) => b.onclick = async () => { haptic(); await call("set_look", { look: b.dataset.look }).catch(() => {}); home(); });
+  $app.querySelectorAll(".recent a").forEach((a) => a.onclick = (e) => { e.preventDefault(); openFight(a.dataset.id, "get"); });
+  document.getElementById("bBot").onclick = async (e) => { e.target.disabled = true; haptic("medium"); try { const r = await call("fight_bot"); show(r.fight); } catch (er) { e.target.disabled = false; alert(T.err); } };
+  document.getElementById("bCh").onclick = async (e) => { e.target.disabled = true; haptic("medium"); try { const r = await call("challenge"); show(r.fight); shareLink(botLink("f_" + r.fight.id), T.invite_text); } catch (er) { e.target.disabled = false; alert(T.err); } };
+}
+
+// ------------------------------------------------------------ fight
+async function openFight(id, action) {
+  stopPoll();
+  $app.innerHTML = `<div class="center muted">…</div>`;
+  try { const r = await call(action, { id }); show(r.fight); } catch (e) { $app.innerHTML = `<div class="center">${esc(T.err)}</div>`; }
+}
+
+function fighterCard(s, color) {
+  if (!s) return `<div><div class="fname">…</div><div class="bar"><div style="width:0"></div></div><div class="pic"></div></div>`;
+  const hp = Math.max(0, s.hp);
+  return `<div style="min-width:0">
+    <div class="fname" style="color:${color}">${esc(s.name)}</div>
+    <div class="bar"><div style="width:${hp}%;background:${hp > 35 ? "var(--hp)" : "var(--warn)"}"></div></div>
+    <div class="muted mono" style="text-align:right;font-size:11px">${hp} / 100</div>
+    <div class="pic"><img src="${IMG[s.look] || IMG.m1}" alt=""></div>
+    <div style="margin-top:4px"><span class="chip">${esc(s.weaponName)}</span><span class="chip">${esc(s.shieldName)}</span></div>
+    <div><span class="chip">${T.hit} ${s.tac.hit}</span><span class="chip">${T.blk} ${s.tac.block}</span><span class="chip">${T.spirit} ${s.tac.spirit}</span></div>
+  </div>`;
+}
+
+function logHtml(log) {
+  return (log || []).slice().reverse().map((l) => {
+    const d = l.delta ? `<span class="d ${l.delta.startsWith("+") ? "plus" : ""}">${esc(l.delta)}</span>` : "";
+    return `<div class="ln ${l.kind === "npc" ? "npc" : ""}"><span class="t">${l.t ? T.turn + " " + l.t : "·"}</span>${esc(l.text)}${d}</div>`;
+  }).join("");
+}
+
+function show(f) {
+  stopPoll();
+  state.fight = f;
+  state.special = null;
+  document.getElementById("topsub").textContent = `${T.turn} ${f.turn}`;
+  const mine = f.me === 1 ? f.p1 : f.me === 2 ? f.p2 : null;
+  const iMoved = f.me === 1 ? f.moved1 : f.me === 2 ? f.moved2 : false;
+  let status = "", controls = "";
+
+  if (f.status === "waiting") {
+    status = f.me === 1 ? T.waiting_opp : T.spectator;
+    if (f.me === 1) controls = `<div class="card"><div class="muted" style="margin-bottom:8px">${T.invite}</div><button class="btn dark" id="bInv">${T.send_invite}</button></div>`;
+  } else if (f.status === "active") {
+    if (!f.me) status = T.spectator;
+    else if (iMoved) status = T.waiting_move;
+    else {
+      status = T.your_turn;
+      const t = mine.tac;
+      controls = `<div class="card">
+        <div class="pick">
+          <div><div class="colh">${T.attack}</div>${T.zones.map((z, i) => `<button class="opt ${state.atk === i ? "on" : ""}" data-atk="${i}"><span class="dot a"></span>${z}</button>`).join("")}</div>
+          <div><div class="colh">${T.block}</div>${T.blocks.map((z, i) => `<button class="opt ${state.blk === i ? "on" : ""}" data-blk="${i}"><span class="dot b"></span>${z}</button>`).join("")}</div>
+        </div>
+        <div class="spec">
+          <button data-sp="wall" class="${t.block >= 3 ? "ready" : ""}" ${t.block >= 3 ? "" : "disabled"}>${T.wall}</button>
+          <button data-sp="kick" class="${t.hit >= 3 ? "ready" : ""}" ${t.hit >= 3 ? "" : "disabled"}>${T.kick}</button>
+          <button data-sp="second" class="${t.spirit >= 4 && !t.second ? "ready" : ""}" ${t.spirit >= 4 && !t.second ? "" : "disabled"}>${T.second}</button>
+        </div>
+        <input type="text" id="shout" maxlength="60" placeholder="${esc(T.shout)}" value="${esc(state.shout)}">
+        <div style="height:10px"></div>
+        <button class="btn" id="bGo">${T.go}</button>
+        <div class="err" id="err"></div>
+      </div>`;
+    }
+  } else {
+    const res = !f.me ? null : f.winner === 0 ? "draw" : f.winner === f.me ? "win" : "loss";
+    status = T.finished;
+    controls = `<div class="card result">
+      ${res ? `<div class="big" style="color:${res === "win" ? "var(--hp)" : res === "loss" ? "var(--red)" : "var(--ink)"}">${T[res]}</div>` : ""}
+      <div style="height:10px"></div>
+      <button class="btn" id="bShare">${T.share}</button>
+      <div style="height:8px"></div>
+      <div class="row"><button class="btn ghost" id="bAgain">${T.again}</button><button class="btn ghost" id="bHome">${T.home}</button></div>
+    </div>`;
+  }
+
+  $app.innerHTML = `
+    <div class="status"><span><b>${esc(status)}</b></span><span class="mono" id="timer"></span></div>
+    <div class="wrap">
+      <div class="card fighters">${fighterCard(f.p1, "var(--red)")}${fighterCard(f.p2, "var(--blue)")}</div>
+      ${controls}
+      <div class="card log"><div class="row" style="justify-content:space-between;align-items:center"><div class="h" style="margin:0">${T.log}</div>${f.status !== "waiting" ? `<a href="#" id="lShare" style="color:var(--red);font-weight:700;font-size:13px;text-decoration:none">${T.share}</a>` : ""}</div>${logHtml(f.log)}</div>
+      ${f.status !== "finished" ? `<button class="btn ghost" id="bHome2">${T.home}</button>` : ""}
+    </div>`;
+
+  $app.querySelectorAll("[data-atk]").forEach((b) => b.onclick = () => { haptic(); state.atk = +b.dataset.atk; $app.querySelectorAll("[data-atk]").forEach((x) => x.classList.toggle("on", x === b)); });
+  $app.querySelectorAll("[data-blk]").forEach((b) => b.onclick = () => { haptic(); state.blk = +b.dataset.blk; $app.querySelectorAll("[data-blk]").forEach((x) => x.classList.toggle("on", x === b)); });
+  $app.querySelectorAll("[data-sp]").forEach((b) => b.onclick = () => { haptic(); state.special = state.special === b.dataset.sp ? null : b.dataset.sp; $app.querySelectorAll("[data-sp]").forEach((x) => x.classList.toggle("on", x.dataset.sp === state.special)); });
+  const sh = document.getElementById("shout"); if (sh) sh.oninput = () => { state.shout = sh.value; };
+  const go = document.getElementById("bGo");
+  if (go) go.onclick = async () => {
+    if (state.busy) return;
+    state.busy = true; go.disabled = true; haptic("heavy");
+    try {
+      const r = await call("move", { id: f.id, move: { atk: state.atk, blk: state.blk, special: state.special, shout: state.shout } });
+      state.shout = ""; state.busy = false; show(r.fight);
+    } catch (e) { state.busy = false; go.disabled = false; document.getElementById("err").textContent = T.err; }
+  };
+  const inv = document.getElementById("bInv"); if (inv) inv.onclick = () => shareLink(botLink("f_" + f.id), T.invite_text);
+  const shareFn = (e) => { if (e) e.preventDefault(); shareLink(botLink("v_" + f.id), T.share_text); };
+  const bs = document.getElementById("bShare"); if (bs) bs.onclick = shareFn;
+  const ls = document.getElementById("lShare"); if (ls) ls.onclick = shareFn;
+  const ba = document.getElementById("bAgain"); if (ba) ba.onclick = async () => { ba.disabled = true; try { const r = await call(f.vsBot ? "fight_bot" : "challenge"); show(r.fight); if (!f.vsBot) shareLink(botLink("f_" + r.fight.id), T.invite_text); } catch (e) { ba.disabled = false; } };
+  const bh = document.getElementById("bHome"); if (bh) bh.onclick = home;
+  const bh2 = document.getElementById("bHome2"); if (bh2) bh2.onclick = home;
+
+  if (f.status === "finished") { if (f.me && f.winner === f.me) haptic("heavy"); return; }
+  tick();
+  const needPoll = f.status === "waiting" || !f.me || iMoved || (f.status === "active" && f.deadline);
+  if (needPoll) state.poll = setTimeout(async () => {
+    try { const r = await call("get", { id: f.id }); if (JSON.stringify(r.fight) !== JSON.stringify(state.fight)) show(r.fight); else show(state.fight); } catch (e) { show(state.fight); }
+  }, iMoved || !f.me || f.status === "waiting" ? 2500 : 8000);
+}
+
+function tick() {
+  const el = document.getElementById("timer");
+  const f = state.fight;
+  if (!el || !f || !f.deadline || f.status !== "active") return;
+  const s = Math.max(0, Math.round((new Date(f.deadline).getTime() - Date.now()) / 1000));
+  el.textContent = `0:${String(Math.min(s, 59)).padStart(2, "0")}`;
+  el.style.color = s < 10 ? "var(--warn)" : "";
+  setTimeout(() => { if (state.fight === f) tick(); }, 1000);
+}
+
+// ------------------------------------------------------------ boot
+(function boot() {
+  if (!initData) { $app.innerHTML = `<div class="center">${esc(T.no_tg)}${BOT}</div>`; return; }
+  const q = new URLSearchParams(location.search).get("p") || (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+  if (/^f_[a-z0-9]+$/.test(q)) openFight(q.slice(2), "join");
+  else if (/^v_[a-z0-9]+$/.test(q)) openFight(q.slice(2), "get");
+  else home();
+})();
+</script>
+</body>
+</html>
