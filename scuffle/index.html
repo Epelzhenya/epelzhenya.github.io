@@ -403,7 +403,8 @@ function logHtml(f) {
       dl = ` <span class="dl">(${l.who ? `<span style="color:${sideColor(l.whoSide)}">${esc(l.who)}</span> ` : ""}<span class="${plus ? "p" : "m"}">${esc(l.delta)}</span>)</span>`;
     } else if (l.kind === "block" || l.kind === "wall" || l.kind === "dodge") dl = ` <span class="dl" style="color:var(--muted)">(0)</span>`;
     const nt = prevT !== null && prevT !== l.t ? "newturn" : ""; prevT = l.t;
-    return `<div class="ln ${l.kind === "npc" ? "npc" : ""} ${l.kind === "finish" ? "fin" : ""} ${nt}"><span class="ic">${LOGI[l.kind] || "•"}</span><div class="tx"><span class="tn">${l.t ? T.turn + " " + l.t : "·"}</span>${esc(l.text)}${dl}</div></div>`;
+    const cry = l.shout && !String(l.text).includes(l.shout) ? `<b style="color:${sideColor(l.side)}">📣 «${esc(l.shout)}»</b> ` : "";
+    return `<div class="ln ${l.kind === "npc" ? "npc" : ""} ${l.kind === "finish" ? "fin" : ""} ${nt}"><span class="ic">${LOGI[l.kind] || "•"}</span><div class="tx"><span class="tn">${l.t ? T.turn + " " + l.t : "·"}</span>${cry}${esc(l.text)}${dl}</div></div>`;
   }).join("");
 }
 
