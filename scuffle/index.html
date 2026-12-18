@@ -54,6 +54,21 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .wl{font:700 11px 'JetBrains Mono',monospace;border-radius:4px;padding:2px 6px;min-width:22px;text-align:center}
 .wl.win{background:var(--hp);color:#06210D}.wl.loss{background:var(--red);color:#fff}.wl.draw{background:#5A6478;color:#fff}.wl.live2{background:var(--gold);color:#221A00}
 .empty{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center}
+.pick{height:var(--vh);display:flex;flex-direction:column}
+.pk-title{flex-shrink:0;text-align:center;font:700 22px Oswald,sans-serif;letter-spacing:1.5px;padding:2px 12px 6px}
+.pk-title small{display:block;font:500 13px Inter,sans-serif;letter-spacing:0;color:var(--muted);margin-bottom:2px}
+.pk-hero{flex:0 0 auto;height:clamp(170px,32vh,300px);position:relative;margin:0 12px;border-radius:12px;overflow:hidden;background:radial-gradient(55% 10% at 50% 96%,rgba(0,0,0,.5),transparent 70%),radial-gradient(90% 75% at 50% 35%,#E0403A,#7A0E12)}
+.pk-hero img{position:absolute;left:0;right:0;bottom:6px;margin:auto;height:calc(100% - 16px);max-width:100%;object-fit:contain;animation:pop .35s ease-out}
+.pk-hero .nm{position:absolute;left:10px;bottom:10px;font:700 18px Oswald,sans-serif;letter-spacing:1px;background:#fff;color:var(--teamR);padding:2px 8px}
+.pk-grid{flex:1 1 0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px;align-content:start}
+.pk-t{height:84px;border-radius:8px;border:2px solid var(--line);background:rgba(255,255,255,.06);padding:4px 2px 0;overflow:hidden}
+.pk-t img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.pk-t.on{border-color:var(--red);background:rgba(224,32,30,.25)}
+.pk-t.own{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);gap:2px}
+.pk-t.own b{font-size:22px}
+.pk-go{flex-shrink:0;padding:4px 12px 12px}
+.pp{cursor:pointer}
+.pp .edit{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;color:var(--bg2);font-size:13px;display:flex;align-items:center;justify-content:center}
 .cta{display:flex;gap:10px;align-items:flex-end}
 .cta .gen{width:92px;flex-shrink:0;margin-bottom:-4px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 .stage{position:relative}
@@ -200,7 +215,9 @@ const BLOCKS = [[0, 1, 2], [1, 2, 3], [2, 3, 4], [0, 3, 4], [0, 1, 4]];
 const ZY = [[0, 17], [17, 36], [36, 47], [47, 60], [60, 100]];
 const ICON = { plunger: "🪠", rubber_chicken: "🐔", wet_newspaper: "📰", baguette: "🥖", frying_pan: "🍳", dish_brush: "🧽", stop_sign: "🛑", pot_lid: "🥘", car_door: "🚪", cafeteria_tray: "🍽️" };
 const SPI = { wall: "🧱", kick: "🦶", second: "💚" };
-const LOOKS = ["m1", "f1", "m2", "f2", "m3", "f3", "m4", "f4", "m6"];
+const LOOKS = ["m1", "f1", "m2", "f2", "m3", "f3", "m4", "f4", "f5", "f6", "m6"];
+const NICK = RU ? { m1: "Капюшон", f1: "Жвачка", m2: "Розовый", f2: "Офис", m3: "Дед-журавль", f3: "Дождевик", m4: "Ботаник", f4: "Бабуля", f5: "Блогерша", f6: "Балерина", m6: "Папаша" }
+  : { m1: "Hoodie", f1: "Bubblegum", m2: "Pinky", f2: "Office", m3: "Crane Grandpa", f3: "Raincoat", m4: "Nerd", f4: "Granny", f5: "Influencer", f6: "Ballerina", m6: "Dad" };
 // bots get their own pictures later; until then each borrows a fighter
 const BOT_STANDIN = { bot_intern: "m1", bot_auntie: "f3", bot_gamer: "m1", bot_neighbor: "m3", bot_gymbro: "m2", bot_accountant: "f2", bot_yoga: "f1" };
 const BOT_ART = {};
@@ -209,7 +226,7 @@ const GENNADY = "img/npc_gennady.webp";
 const RED = "#FF5A5A", BLUE = "#7EA6FF";
 
 const T = RU ? {
-  play_bot: "БОЙ С БОТОМ", challenge: "ВЫЗВАТЬ ДРУГА", how: "Как играть", look: "Образ", gear: "Снаряжение", matches: "ПОСЛЕДНИЕ БОИ", none: "Боёв пока нет.",
+  pickTitle: "ВЫБЕРИ БОЙЦА", callsYou: "вызывает тебя на бой", accept: "ПРИНЯТЬ ВЫЗОВ", toFight: "В БОЙ!", save: "ГОТОВО", own: "Свой", ownSoon: "Скоро: опиши своего бойца — нарисуем за ⭐", play_bot: "БОЙ С БОТОМ", challenge: "ВЫЗВАТЬ ДРУГА", how: "Как играть", look: "Образ", gear: "Снаряжение", matches: "ПОСЛЕДНИЕ БОИ", none: "Боёв пока нет.",
   lv: "ур.", wins: "П", losses: "Пр", weapon: "Оружие", shield: "Щит", you: "ТЫ", opp: "СОПЕРНИК", round: "РАУНД",
   comm: "КОММЕНТАТОР", turnN: (n) => n ? `ХОД ${n}` : "НАЧАЛО", attack: "АТАКА", defense: "ЗАЩИТА", go: "БОЙ!",
   zones: ["Голова", "Грудь", "Живот", "Пояс", "Ноги"], shoutPh: "Боевой выкрик",
@@ -222,7 +239,7 @@ const T = RU ? {
   badge: { hit: "УДАР", crit: "КРИТ", block: "БЛОК", dodge: "УВОРОТ", wall: "СТЕНА", kick: "ПИНОК", second: "ДЫХАНИЕ", npc: "СЛУЧАЙ", finish: "ФИНАЛ", start: "СТАРТ" },
   err: "Что-то пошло не так. Попробуй ещё раз.", no_tg: "Открой игру из Telegram: @", share_text: "Смотри, как мы подрались в Scuffle 😂", invite_text: "Вызываю тебя на бой в Scuffle. Посмотрим, кто кого!", gotit: "Понятно",
 } : {
-  play_bot: "FIGHT A BOT", challenge: "CHALLENGE A FRIEND", how: "How to play", look: "Look", gear: "Gear", matches: "RECENT FIGHTS", none: "No fights yet.",
+  pickTitle: "CHOOSE YOUR FIGHTER", callsYou: "challenges you", accept: "ACCEPT", toFight: "FIGHT!", save: "DONE", own: "Custom", ownSoon: "Soon: describe your own fighter and we draw it for ⭐", play_bot: "FIGHT A BOT", challenge: "CHALLENGE A FRIEND", how: "How to play", look: "Look", gear: "Gear", matches: "RECENT FIGHTS", none: "No fights yet.",
   lv: "lv.", wins: "W", losses: "L", weapon: "Weapon", shield: "Shield", you: "YOU", opp: "OPPONENT", round: "ROUND",
   comm: "COMMENTATOR", turnN: (n) => n ? `TURN ${n}` : "START", attack: "ATTACK", defense: "DEFENSE", go: "FIGHT!",
   zones: ["Head", "Chest", "Belly", "Waist", "Legs"], shoutPh: "Battle cry",
@@ -296,26 +313,62 @@ async function home() {
   let d;
   try { d = await call("me"); } catch (e) { $app.innerHTML = top + `<div class="center">${esc(T.err)}</div>`; return; }
   const p = d.player;
+  S.myLook = p.look;
   const recent = d.recent.length ? d.recent.map((f) => {
     const cls = f.result || "live2", txt = f.result ? (f.result === "win" ? T.wins : f.result === "loss" ? T.losses : "=") : "●";
     return `<a href="#" data-act="open" data-id="${esc(f.id)}"><span class="wl ${cls}">${txt}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.opponent || "…")}</span><span style="color:var(--muted)">›</span></a>`;
   }).join("") : `<div class="empty">${esc(T.none)}</div>`;
   $app.innerHTML = top + `<div class="wrap">
     <div class="card">
-      <div class="pp"><img src="${imgOf(p.look)}" alt=""></div>
+      <div class="pp" data-act="changeLook"><img src="${imgOf(p.look)}" alt=""><span class="edit">✎</span></div>
       <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:6px">
         <div class="pname">${esc(p.name)}</div>
         <div class="rec"><span>${T.lv} ${p.level}</span><span style="color:#9BF0AC">${p.wins} ${T.wins}</span><span style="color:#FF9A9A">${p.losses} ${T.losses}</span></div>
         <div class="lbl" style="margin-top:4px">${T.gear}</div>
         <div class="slots"><button class="slot" data-act="item" data-name="${esc(T.weapon + ": " + p.weaponName)}">${ICON[p.weapon] || "?"}</button><button class="slot" data-act="item" data-name="${esc(T.shield + ": " + p.shieldName)}">${ICON[p.shield] || "?"}</button></div>
-        <div class="lbl">${T.look}</div>
-        <div class="looks">${LOOKS.map((k) => `<button data-act="look" data-look="${k}" class="${p.look === k ? "on" : ""}" aria-label="${k}"><img src="${imgOf(k)}" alt=""></button>`).join("")}</div>
       </div>
     </div>
     <div class="cta"><div style="flex:1;display:flex;flex-direction:column;gap:8px"><button class="btn" data-act="fightBot">${T.play_bot}</button><button class="btn white" data-act="challenge">${T.challenge}</button></div><img class="gen" src="${GENNADY}" alt="Gennady"></div>
     <div style="height:14px"></div>
     <div class="results"><h3>${T.matches}</h3>${recent}</div>
   </div>`;
+}
+
+// ------------------------------------------------------------ fighter picker (before every fight)
+function startPick(cta, title, go, sub) {
+  stopPoll(); S.fid = null; S.fight = null;
+  S.pick = { look: LOOKS.includes(S.myLook) ? S.myLook : "m1", go };
+  try { tg.BackButton.show(); } catch (e) {}
+  $app.innerHTML = `<div class="pick">
+    <div class="top"><div class="logo">SCUFFLE<i>TV</i></div><div class="r"><button class="qbtn" data-act="rules" aria-label="?">?</button></div></div>
+    <div class="pk-title">${sub ? `<small>${esc(sub)}</small>` : ""}${esc(title)}</div>
+    <div class="pk-hero" id="pkHero"></div>
+    <div class="pk-grid" id="pkGrid"></div>
+    <div class="pk-go"><button class="btn" data-act="pkGo" id="pkGo">${cta}</button></div></div>`;
+  renderPick();
+}
+function renderPick() {
+  const k = S.pick.look;
+  document.getElementById("pkHero").innerHTML = `<img src="${imgOf(k)}" alt=""><span class="nm">${esc(NICK[k] || "")}</span>`;
+  document.getElementById("pkGrid").innerHTML = LOOKS.map((l) => `<button class="pk-t ${l === k ? "on" : ""}" data-act="pkSel" data-look="${l}" aria-label="${esc(NICK[l])}"><img src="${imgOf(l)}" alt=""></button>`).join("")
+    + `<button class="pk-t own" data-act="pkOwn"><b>⭐</b>${T.own}</button>`;
+}
+async function pickGo() {
+  const btn = document.getElementById("pkGo"); if (btn) btn.disabled = true;
+  haptic("heavy");
+  try {
+    if (S.pick.look !== S.myLook) { await call("set_look", { look: S.pick.look }); S.myLook = S.pick.look; }
+    await S.pick.go();
+  } catch (e) { if (btn) btn.disabled = false; toast(T.err); }
+}
+async function ensureMe() { if (!S.myLook) { try { const d = await call("me"); S.myLook = d.player.look; } catch (e) {} } }
+async function acceptChallenge(id) {
+  $app.innerHTML = `<div class="center">…</div>`;
+  await ensureMe();
+  let f = null;
+  try { f = (await call("get", { id })).fight; } catch (e) {}
+  if (f && f.status === "waiting" && f.me !== 1) startPick(T.accept, T.pickTitle, () => openFight(id, "join"), `${f.p1 ? f.p1.name : "?"} ${T.callsYou}`);
+  else openFight(id, f ? "get" : "join");
 }
 
 // ------------------------------------------------------------ fight
@@ -546,8 +599,12 @@ document.addEventListener("click", async (e) => {
     case "open": openFight(b.dataset.id, "get"); break;
     case "look": haptic(); await call("set_look", { look: b.dataset.look }).catch(() => {}); home(); break;
     case "item": toast(esc(b.dataset.name)); break;
-    case "fightBot": b.disabled = true; haptic("medium"); try { const r = await call("fight_bot"); show(r.fight); } catch (er) { b.disabled = false; toast(T.err); } break;
-    case "challenge": b.disabled = true; haptic("medium"); try { const r = await call("challenge"); show(r.fight); shareLink(botLink("f_" + r.fight.id), T.invite_text); } catch (er) { b.disabled = false; toast(T.err); } break;
+    case "fightBot": haptic(); startPick(T.toFight, T.pickTitle, async () => { const r = await call("fight_bot"); show(r.fight); }); break;
+    case "challenge": haptic(); startPick(T.toFight, T.pickTitle, async () => { const r = await call("challenge"); show(r.fight); shareLink(botLink("f_" + r.fight.id), T.invite_text); }); break;
+    case "changeLook": haptic(); startPick(T.save, T.pickTitle, async () => home()); break;
+    case "pkSel": haptic(); S.pick.look = b.dataset.look; renderPick(); break;
+    case "pkOwn": haptic(); toast(T.ownSoon); break;
+    case "pkGo": pickGo(); break;
     case "invite": shareLink(botLink("f_" + f.id), T.invite_text); break;
     case "share": shareLink(botLink("v_" + f.id), T.share_text); break;
     case "again": b.disabled = true; try { const r = await call(f.vsBot ? "fight_bot" : "challenge"); show(r.fight); if (!f.vsBot) shareLink(botLink("f_" + r.fight.id), T.invite_text); } catch (er) { b.disabled = false; toast(T.err); } break;
@@ -580,7 +637,7 @@ if (tg) tg.BackButton.onClick(() => {
 (function boot() {
   if (!initData) { $app.innerHTML = `<div class="center">${esc(T.no_tg)}${BOT}</div>`; return; }
   const q = new URLSearchParams(location.search).get("p") || (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
-  if (/^f_[a-z0-9]+$/.test(q)) openFight(q.slice(2), "join");
+  if (/^f_[a-z0-9]+$/.test(q)) acceptChallenge(q.slice(2));
   else if (/^v_[a-z0-9]+$/.test(q)) openFight(q.slice(2), "get");
   else home();
 })();
