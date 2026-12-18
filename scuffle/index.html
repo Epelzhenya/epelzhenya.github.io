@@ -6,154 +6,181 @@
 <title>Scuffle</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-:root{--paper:#ECEAE5;--card:#F8F7F4;--line:#C9C5BC;--ink:#141414;--muted:#5C5850;--p1:#A11D1D;--p2:#1F4A8A;--hp:#2E7D32;--warn:#B3261E;--vh:100vh}
+:root{--bg1:#0F1A33;--bg2:#070B16;--panel:#111A2E;--line:rgba(255,255,255,.12);--ink:#EEF2FA;--muted:#93A0BC;--red:#E0201E;--teamR:#B3161A;--teamB:#1F4FB8;--hp:#3FBF5A;--gold:#F5C518;--vh:100vh}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg2);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px),linear-gradient(180deg,var(--bg1),var(--bg2));min-height:100vh}
 button{font-family:inherit;cursor:pointer;color:inherit}
-.top{background:var(--ink);color:#F4F2ED;display:flex;justify-content:space-between;align-items:center;padding:0 12px;height:44px;flex-shrink:0;gap:8px}
-.logo{font-family:Oswald,sans-serif;font-weight:700;font-size:20px;letter-spacing:2px}
-.top .r{display:flex;align-items:center;gap:10px;font-size:13px;color:#CFCBC2}
-.qbtn{width:28px;height:28px;border-radius:50%;border:1.5px solid #8C887F;background:transparent;color:#F4F2ED;font-weight:700;font-size:15px;line-height:1;padding:0}
-.wrap{padding:12px;max-width:560px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
-.h{font-family:Oswald,sans-serif;font-weight:500;font-size:16px;margin:0 0 8px}
-.btn{width:100%;border:0;border-radius:6px;min-height:50px;font-family:Oswald,sans-serif;font-weight:700;font-size:20px;letter-spacing:1px;background:var(--p1);color:#fff}
-.btn.dark{background:var(--ink)}
-.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);font-family:Inter,sans-serif;font-size:15px;font-weight:700;letter-spacing:0;min-height:44px}
-.btn:disabled{opacity:.45}
+.top{height:48px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;gap:8px}
+.logo{display:flex;align-items:center;gap:6px;font:700 20px Oswald,sans-serif;letter-spacing:2px}
+.logo i{font-style:normal;font-size:11px;background:#fff;color:var(--bg2);border-radius:3px;padding:1px 5px;letter-spacing:1px}
+.top .r{display:flex;align-items:center;gap:8px;font-size:12px;color:#B7C2D9}
+.live{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:1px;background:var(--red);color:#fff;border-radius:4px;padding:3px 7px}
+.live:before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.qbtn{width:30px;height:30px;border-radius:50%;border:1.5px solid #3A4766;background:transparent;font-weight:700;font-size:14px;padding:0}
+.center{text-align:center;padding:40px 16px;color:var(--muted)}
+.btn{width:100%;border:0;border-radius:8px;min-height:54px;font:700 19px Oswald,sans-serif;letter-spacing:1.5px;background:var(--red);color:#fff;box-shadow:0 8px 24px rgba(224,32,30,.35)}
+.btn.white{background:#fff;color:var(--bg2);box-shadow:none}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);box-shadow:none;font:700 15px Inter,sans-serif;letter-spacing:0;min-height:46px}
+.btn.off{background:rgba(255,255,255,.08);color:#6F7C99;box-shadow:none}
+.btn:disabled{opacity:.5}
 .row{display:flex;gap:8px}
-.muted{color:var(--muted);font-size:13px}
-.chip{display:inline-block;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:3px;padding:2px 6px;margin:2px 4px 2px 0}
-.mono{font-family:'JetBrains Mono',monospace}
-.center{text-align:center;padding:40px 16px}
-.win{color:var(--hp);font-weight:700}.loss{color:var(--warn);font-weight:700}
 
 /* home */
-.prof{display:flex;gap:12px}
-.prof .pp{width:110px;height:165px;flex-shrink:0;background:#C8C7C8;border:1px solid #B5B1A8;border-radius:6px;overflow:hidden;display:flex;justify-content:center}
-.prof .pp img{height:100%}
-.looks{display:flex;gap:8px;margin-top:6px}
-.looks button{border:2px solid transparent;border-radius:6px;padding:0;background:#C8C7C8;width:54px;height:72px;overflow:hidden}
-.looks button.on{border-color:var(--p1)}
-.looks img{height:72px}
-.recent a{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E8E4DC;color:var(--ink);text-decoration:none;font-size:14px}
-.recent a:last-child{border-bottom:0}
-.fname{font-family:Oswald,sans-serif;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{padding:6px 12px 20px;max-width:560px;margin:0 auto}
+.card{position:relative;display:flex;gap:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+.card .pp{width:110px;height:160px;flex-shrink:0;border-radius:6px;overflow:hidden;position:relative;background:var(--teamR)}
+.pp img,.por img{width:100%;height:100%;object-fit:contain;display:block;filter:contrast(1.1)}
+.pp:after,.por .tint{content:"";position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}
+.pp:after{background:rgba(179,22,26,.45)}
+.pname{font:700 22px Oswald,sans-serif;letter-spacing:.5px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec{display:flex;gap:6px}
+.rec span{font:700 12px 'JetBrains Mono',monospace;background:rgba(255,255,255,.08);border-radius:4px;padding:3px 6px}
+.lbl{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.looks{display:flex;gap:8px}
+.looks button{border:2px solid transparent;border-radius:6px;padding:0;background:#2A3550;width:46px;height:62px;overflow:hidden}
+.looks button.on{border-color:var(--red)}
+.looks img{height:100%}
+.slots{display:flex;gap:5px}
+.slot{width:32px;height:32px;border-radius:6px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0}
+.results{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.results h3{margin:0;padding:10px 12px;font:700 15px Oswald,sans-serif;letter-spacing:1px;border-bottom:1px solid var(--line)}
+.results a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06);color:var(--ink);text-decoration:none;font-size:14px}
+.results a:last-child{border-bottom:0}
+.wl{font:700 11px 'JetBrains Mono',monospace;border-radius:4px;padding:2px 6px;min-width:22px;text-align:center}
+.wl.win{background:var(--hp);color:#06210D}.wl.loss{background:var(--red);color:#fff}.wl.draw{background:#5A6478;color:#fff}.wl.live2{background:var(--gold);color:#221A00}
+.empty{padding:22px 14px;color:var(--muted);font-size:13px;text-align:center}
 
-/* fight layout */
+/* fight */
 .fight{height:var(--vh);display:flex;flex-direction:column;overflow-y:auto}
-.tbar{flex-shrink:0;background:#D9D5CC;padding:6px 12px 7px}
-.tbar .l{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px}
-.tbar .l b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbar .clock{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px}
-.tbar .prog{height:4px;background:#BDB8AE;border-radius:2px;margin-top:5px;overflow:hidden}
-.tbar .prog>div{height:4px;background:var(--ink);width:100%;transition:width 1s linear}
-.tbar.hurry .prog>div{background:var(--warn)}.tbar.hurry .clock{color:var(--warn)}
-.arena{flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 8px 0;position:relative}
-.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#F4F2ED;font:700 12px/30px Oswald,sans-serif;text-align:center;letter-spacing:.5px;z-index:2;box-shadow:0 0 0 3px var(--paper)}
-.side{border:2px solid var(--sc);border-radius:10px;padding:0 5px 6px;background:var(--sbg);overflow:hidden}
-.side .tag{margin:0 -5px 5px;background:var(--sc);color:#fff;font:700 10.5px/18px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;text-align:center}
-.side{min-width:0}
-.side.c1{--sc:#A11D1D;--sbg:#F7ECEA}.side.c2{--sc:#1F4A8A;--sbg:#E9EEF6}
-.side .nm{font-family:Oswald,sans-serif;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-.side .nm small{font-family:Inter,sans-serif;font-weight:500;font-size:11px;color:var(--muted);margin-left:4px}
-.hpw{position:relative;height:14px;background:#CFCAC0;border-radius:3px;overflow:hidden;margin:3px 0 5px}
-.hpw>div{height:100%;background:var(--hp);transition:width .5s}
-.hpw span{position:absolute;inset:0;text-align:center;font:700 10px/14px 'JetBrains Mono',monospace;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.7)}
-.body{display:flex;gap:4px;align-items:flex-start}
-.side.right .body{flex-direction:row-reverse}
-.slots{display:flex;flex-direction:column;gap:4px}
-.slot{width:30px;height:30px;border:1px solid #A9A498;background:linear-gradient(#FBFAF7,#E6E2DA);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;position:relative}
-.slot i{position:absolute;bottom:-1px;right:1px;font-style:normal;font-size:8px;font-weight:700;color:var(--muted)}
-.slot.empty{border-style:dashed;background:transparent;opacity:.5}
-.por{position:relative;height:clamp(135px,23vh,190px);aspect-ratio:2/3;background:#C8C7C8;border:1px solid #B5B1A8;border-radius:6px;overflow:hidden;flex-shrink:0}
-.por img{width:100%;height:100%;object-fit:contain;display:block}
-.por.ph{display:flex;align-items:center;justify-content:center;font:700 40px Oswald,sans-serif;color:#9a958b}
-.zn{position:absolute;left:0;right:0;border-top:1px dashed rgba(20,20,20,.18);display:flex;align-items:center;justify-content:center;padding:0;border-left:0;border-right:0;border-bottom:0;background:transparent;transition:background .15s}
-.zn:first-child{border-top:0}
-.zn em{font-style:normal;font-size:9.5px;font-weight:700;background:rgba(255,255,255,.82);color:var(--ink);border-radius:3px;padding:1px 4px;white-space:nowrap;pointer-events:none}
-.zn.atk.on{background:rgba(190,30,30,.42)}
-.zn.atk.on em{background:#A11D1D;color:#fff}
-.zn.blk.on{background:rgba(40,90,180,.38)}
-.zn.blk.on em{background:#1F4A8A;color:#fff}
-.por.off .zn{pointer-events:none}
-.por.off .zn em{display:none}
-.por.off .zn.on em{display:inline}
-.cap{font-size:10.5px;font-weight:700;text-align:center;margin-top:3px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.tacs{display:flex;gap:4px;margin-top:4px}
-.tac{flex:1;display:flex;align-items:center;justify-content:center;gap:2px;font:700 12px 'JetBrains Mono',monospace;background:#fff;border:1px solid var(--line);border-radius:4px;height:24px;padding:0}
-.ctl{flex-shrink:0;padding:6px 8px 0}
-.pickline{font-size:12.5px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 8px;line-height:1.45}
-.pickline b.a{color:var(--p1)}.pickline b.b{color:var(--p2)}
-.specs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-top:6px}
-.sp{border:1px dashed #A8A39A;background:transparent;border-radius:6px;padding:5px 4px;text-align:center;line-height:1.15;min-height:54px;color:#7A766D}
-.sp .t{font-weight:700;font-size:12px}
-.sp .d{font-size:10px;margin-top:2px}
-.sp .c{font:700 10px 'JetBrains Mono',monospace;margin-top:2px}
-.sp.ready{border:1px solid var(--ink);background:#fff;color:var(--ink)}
-.sp.on{background:var(--ink);color:#F4F2ED;border:1px solid var(--ink)}
-.gorow{display:flex;gap:6px;margin-top:6px}
-.gorow input{flex:1;min-width:0}
-.gorow .btn{width:auto;flex-shrink:0;padding:0 16px;min-height:42px;font-size:18px}
-input[type=text]{height:42px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0 10px;font-family:inherit;font-size:15px;color:var(--ink)}
-.result{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
-.result .big{font-family:Oswald,sans-serif;font-weight:700;font-size:34px;letter-spacing:2px;line-height:1.1}
+.score{flex-shrink:0;margin:0 10px;display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);border-radius:8px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.sc{padding:7px 10px 8px;min-width:0}
+.sc.L{background:linear-gradient(90deg,#B3161A,#7A0E12)}.sc.R{background:linear-gradient(270deg,#1F4FB8,#122E70)}
+.sc .n{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sc .n b{font:700 15px Oswald,sans-serif;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc .n span{font:700 18px 'JetBrains Mono',monospace}
+.sc .bar{height:6px;background:rgba(0,0,0,.35);border-radius:3px;margin-top:4px;overflow:hidden;display:flex}
+.sc.R .bar{justify-content:flex-end}
+.sc .bar div{height:100%;background:#fff;transition:width .6s}
+.scC{background:#fff;color:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.scC small{font-size:9px;font-weight:800;letter-spacing:1px;color:#5A6478}
+.scC b{font:700 19px Oswald,sans-serif}
+.scC .clock{font:700 11px 'JetBrains Mono',monospace;color:var(--red)}
+.scC.hurry{background:var(--red);color:#fff}.scC.hurry small,.scC.hurry .clock{color:#fff}
+.stage{flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px 0}
+.por{position:relative;height:clamp(140px,24vh,220px);overflow:hidden}
+.por.L{clip-path:polygon(0 0,100% 0,92% 100%,0 100%);background:var(--teamR)}
+.por.R{clip-path:polygon(8% 0,100% 0,100% 100%,0 100%);background:var(--teamB)}
+.por.L .tint{background:rgba(179,22,26,.42)}.por.R .tint{background:rgba(31,79,184,.42)}
+.por .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(7,11,22,.85));pointer-events:none}
+.por .tag{position:absolute;bottom:10px;font-size:10px;font-weight:800;letter-spacing:1.5px;background:#fff;padding:3px 7px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.por.L .tag{right:16px;color:var(--teamR)}.por.R .tag{left:16px;color:var(--teamB)}
+.por .slots{position:absolute;bottom:8px}
+.por.L .slots{left:8px}.por.R .slots{right:8px}
+.band{position:absolute;left:0;right:0;pointer-events:none}
+.band.atk{background:rgba(224,32,30,.5);border-top:2px solid #fff;border-bottom:2px solid #fff}
+.band.blk{background:rgba(120,170,255,.38)}
+.band.atk:after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border:2px solid #fff;border-radius:50%}
+.hit{position:absolute;left:0;right:0;text-align:center;font:700 38px Oswald,sans-serif;color:#fff;text-shadow:0 2px 0 #7A0F0F,0 0 10px rgba(0,0,0,.6);animation:pop .5s ease-out}
+.hit.heal{color:#9BF0AC;text-shadow:0 2px 0 #145225}
+.flash{position:absolute;inset:0;background:rgba(255,40,30,.35);animation:fl 1.2s ease-out forwards;pointer-events:none}
+@keyframes pop{0%{transform:scale(2);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.comm{flex-shrink:0;margin:8px 10px 0;background:#fff;color:var(--bg2);border:0;border-radius:8px;display:flex;text-align:left;padding:0;overflow:hidden}
+.comm .stripe{width:6px;background:var(--red);flex-shrink:0}
+.comm .c{padding:7px 11px 8px;min-width:0}
+.comm .h{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--red)}
+.comm .t{font-size:14.5px;font-weight:700;line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ctl{flex:1 0 auto;display:flex;flex-direction:column;gap:6px;padding:10px 12px 10px}
+.rl{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--ink);min-height:58px}
+.tile .dm{font:700 11px 'JetBrains Mono',monospace}
+.tile.on{background:var(--red);border-color:#FF6B6B;color:#fff}
+.tile.onb{background:var(--teamB);border-color:#7EA6FF;color:#fff}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.acts{display:flex;gap:6px;align-items:stretch;margin-top:4px}
+.ib{position:relative;width:46px;flex-shrink:0;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:20px;padding:0;opacity:.55}
+.ib.ready{opacity:1;border:2px solid var(--hp);box-shadow:0 0 12px rgba(63,191,90,.35)}
+.ib.on{opacity:1;background:#fff;border:2px solid #fff}
+.ib.plain{opacity:1}
+.ib u{position:absolute;right:2px;bottom:1px;text-decoration:none;font:700 9px 'JetBrains Mono',monospace;color:var(--muted)}
+.ib.ready u,.ib.on u{display:none}
+.acts .btn{flex:1;min-height:52px;font-size:21px;letter-spacing:2px}
+input[type=text]{height:42px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.07);padding:0 12px;font-family:inherit;font-size:15px;color:var(--ink);width:100%}
+input::placeholder{color:#6F7C99}
+.grow{flex:1}
+.waitbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px 8px;color:var(--muted);font-size:14px}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--red);animation:blink 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+.big{font:700 40px Oswald,sans-serif;letter-spacing:2px;text-align:center;line-height:1;padding:6px 0}
+.ticker{height:40px;flex-shrink:0;display:flex;align-items:center;border:0;background:#000;padding:0;text-align:left;overflow:hidden;color:#C9D2E6}
+.ticker .k{height:100%;display:flex;align-items:center;padding:0 12px;background:var(--gold);color:var(--bg2);font-size:11px;font-weight:800;letter-spacing:1px;flex-shrink:0}
+.ticker .m{padding:0 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ticker b{color:#fff}
 
-/* bottom panel */
-.panel{flex:1 1 0;min-height:240px;display:flex;flex-direction:column;margin-top:8px;background:var(--card);border-top:2px solid var(--ink)}
-.tabs{display:flex;flex-shrink:0;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;border:0;background:transparent;height:38px;font-family:Oswald,sans-serif;font-size:15px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--p1)}
-.tabs .cnt{font-family:Inter,sans-serif;font-size:11px;background:var(--p1);color:#fff;border-radius:8px;padding:0 5px;margin-left:4px}
-.pbody{flex:1 1 0;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
-.ln{display:flex;gap:7px;padding:8px 12px;border-bottom:1px solid #ECE8E0;font-size:14px;line-height:1.45}
-.ln .ic{flex-shrink:0;width:20px;text-align:center}
-.ln .tx{flex:1;min-width:0}
-.ln .tn{font:700 10px 'JetBrains Mono',monospace;color:#2B5A22;background:#DCE8D6;border-radius:2px;padding:0 4px;margin-right:5px;vertical-align:1px}
-.ln .dl{white-space:nowrap;font-weight:700;font-size:13px}
-.ln .dl .m{color:var(--warn)}.ln .dl .p{color:var(--hp)}
-.ln.npc{background:#FBF3D9}
-.ln.fin{background:#EFE9DA;font-weight:500}
-.ln.newturn{border-top:2px solid #D7D2C7}
-.chatwrap{display:flex;flex-direction:column;height:100%}
-.msgs{flex:1 1 0;overflow-y:auto;padding:6px 12px;min-height:0}
-.msg{padding:4px 0;font-size:14px;line-height:1.4;word-wrap:break-word}
-.msg b{font-weight:700;margin-right:4px}
-.msg .sp0{color:#6D695F}
-.quick{display:flex;gap:4px;padding:4px 8px 0;flex-shrink:0}
-.quick button{flex:1;height:32px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:17px;padding:0}
-.say{display:flex;gap:6px;padding:6px 8px 8px;flex-shrink:0}
-.say input{flex:1;min-width:0}
-.say .btn{width:auto;padding:0 14px;min-height:42px;font-size:16px;background:var(--ink)}
-.empty{padding:18px 12px;color:var(--muted);font-size:13px;text-align:center}
-
-/* sheet + toast */
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+/* sheets */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;flex-direction:column;justify-content:flex-end;z-index:20}
 .sheet.on{display:flex}
-.sheet .in{background:var(--paper);width:100%;max-width:560px;max-height:86vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:14px 16px 22px}
-.sheet h2{font-family:Oswald,sans-serif;font-size:22px;margin:0 0 6px}
-.sheet h3{font-family:Oswald,sans-serif;font-weight:500;font-size:17px;margin:16px 0 6px}
-.sheet p,.sheet li{font-size:14px;line-height:1.5;margin:4px 0}
+.sheet .in{background:var(--panel);width:100%;max-width:560px;margin:0 auto;max-height:86vh;overflow-y:auto;border-radius:16px 16px 0 0;padding:14px 16px 22px;border-top:1px solid var(--line)}
+.sheet h2{font:700 22px Oswald,sans-serif;letter-spacing:.5px;margin:0 0 8px}
+.sheet h3{font:500 16px Oswald,sans-serif;letter-spacing:.5px;margin:16px 0 6px;color:#fff}
+.sheet p,.sheet li{font-size:14px;line-height:1.5;margin:4px 0;color:#D3DBEC}
 .sheet ul{padding-left:18px;margin:4px 0}
-.sheet table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:6px;overflow:hidden}
-.sheet td{padding:6px 8px;border-bottom:1px solid #E8E4DC}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px;background:rgba(255,255,255,.05);border-radius:6px;overflow:hidden}
+.sheet td{padding:6px 10px;border-bottom:1px solid var(--line)}
 .sheet td:last-child{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700}
-.toast{position:fixed;left:50%;top:96px;transform:translateX(-50%);background:var(--ink);color:#F4F2ED;font-size:13.5px;line-height:1.4;padding:9px 14px;border-radius:8px;max-width:88vw;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.res{display:flex;gap:10px;align-items:flex-start;background:#fff;color:var(--bg2);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.res .bd{flex-shrink:0;min-width:56px;text-align:center;font-size:10px;font-weight:800;letter-spacing:.5px;border-radius:4px;padding:3px 5px;margin-top:2px;color:#fff}
+.res .tx{font-size:15px;line-height:1.45}
+.dl{white-space:nowrap;font-weight:800}
+.lc{height:78vh;display:flex;flex-direction:column;padding:0!important;overflow:hidden!important}
+.grab{display:flex;justify-content:center;padding:8px 0 2px}.grab i{width:40px;height:4px;border-radius:2px;background:#3A4766}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);flex-shrink:0}
+.tabs button{min-height:44px;border:0;border-bottom:3px solid transparent;background:transparent;font:500 15px Oswald,sans-serif;color:var(--muted)}
+.tabs button.on{color:#fff;border-bottom-color:var(--red)}
+.cnt{font:700 10px Inter,sans-serif;background:var(--red);color:#fff;border-radius:8px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+.pane{flex:1;overflow-y:auto;min-height:0}
+.ln{padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;line-height:1.45;color:#D9E0EE}
+.ln .tn{font:700 10px 'JetBrains Mono',monospace;color:#7F8CA8;margin-right:6px}
+.ln.npc{background:rgba(245,197,24,.07)}
+.msgs{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.msg{max-width:82%;align-self:flex-start;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.msg.mine{align-self:flex-end}
+.msg .who{font-size:11px;font-weight:800}
+.msg .tx{font-size:14px;line-height:1.4;word-wrap:break-word}
+.quick{display:flex;gap:6px;padding:6px 10px 0;flex-shrink:0}
+.quick button{flex:1;min-height:34px;border-radius:17px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:16px;padding:0}
+.say{display:flex;gap:8px;padding:6px 10px 12px;flex-shrink:0}
+.say input{border-radius:22px}
+.say button{width:44px;height:44px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:18px;flex-shrink:0;padding:0}
+.toast{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#fff;color:var(--bg2);font-size:13.5px;font-weight:600;line-height:1.4;padding:9px 14px;border-radius:8px;max-width:88vw;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .toast.on{opacity:1}
 </style>
 </head>
 <body>
-<div id="app"><div class="center muted">…</div></div>
+<div id="app"><div class="center">…</div></div>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
+<div class="sheet" id="lcSheet"><div class="in lc">
+  <div class="grab"><i></i></div>
+  <div class="tabs"><button data-act="tab" data-tab="log" id="tLog"></button><button data-act="tab" data-tab="chat" id="tChat"></button></div>
+  <div class="pane" id="pLog"></div>
+  <div class="pane" id="pChat" style="display:none"><div class="msgs" id="msgs"></div></div>
+  <div id="chatCtl" style="display:none">
+    <div class="quick" id="quick"></div>
+    <div class="say"><input type="text" id="sayIn" maxlength="200"><button data-act="say" aria-label="Send">➤</button></div>
+  </div>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
 const API = "https://waflhivnxgbldwcrzyua.supabase.co/functions/v1/api";
 const BOT = "ScuffleArenaBot";
 const tg = window.Telegram && window.Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#141414"); tg.setBackgroundColor("#ECEAE5"); } catch (e) {} }
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#0F1A33"); tg.setBackgroundColor("#070B16"); } catch (e) {} }
 const initData = tg ? tg.initData : "";
 const userLang = ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || navigator.language || "en").slice(0, 2);
 const RU = /^(ru|uk|be|kk)$/.test(userLang);
@@ -163,54 +190,43 @@ setVh(); window.addEventListener("resize", setVh); if (tg) tg.onEvent("viewportC
 
 const DEF_RULES = { dmg: [[14, 20], [11, 16], [10, 14], [8, 12], [6, 10]], crit: 1.5, kick: 0.6, dodge: 8, critChance: 12, wallCost: 3, kickCost: 3, secondCost: 4, secondHeal: 15, turnSeconds: 45 };
 const BLOCKS = [[0, 1, 2], [1, 2, 3], [2, 3, 4], [0, 3, 4], [0, 1, 4]];
-const ZY = [[0, 17], [17, 36], [36, 47], [47, 60], [60, 100]]; // zone bands on the portrait, % of height
+const ZY = [[0, 17], [17, 36], [36, 47], [47, 60], [60, 100]];
 const ICON = { plunger: "🪠", rubber_chicken: "🐔", wet_newspaper: "📰", baguette: "🥖", frying_pan: "🍳", dish_brush: "🧽", stop_sign: "🛑", pot_lid: "🥘", car_door: "🚪", cafeteria_tray: "🍽️" };
-const LOGI = { start: "🔔", hit: "👊", crit: "💥", block: "🛡️", dodge: "💨", wall: "🧱", kick: "🦶", second: "💚", npc: "🎭", finish: "🏆" };
+const SPI = { wall: "🧱", kick: "🦶", second: "💚" };
+const IMG = { m1: "img/m1.jpg", f1: "img/f1.jpg" };
+const RED = "#FF5A5A", BLUE = "#7EA6FF";
 
 const T = RU ? {
-  arena: "Арена", play_bot: "Бой с ботом", challenge: "Вызвать друга", recent: "Последние бои", level: "ур.", wins: "побед", losses: "поражений",
-  look: "Образ", how: "Как играть", your_turn: "Твой ход", waiting_move: "Ход сделан. Ждём соперника…", waiting_opp: "Ждём, когда друг примет вызов…",
-  spectator: "Ты зритель", turn: "Ход", go: "Вперёд!", shout: "Боевой выкрик (по желанию)",
-  log: "Лог боя", chat: "Чат", share: "Поделиться боем", again: "Ещё бой", home: "На главную", win: "ПОБЕДА", loss: "ПОРАЖЕНИЕ", draw: "НИЧЬЯ",
-  finished: "Бой окончен", invite: "Отправь другу ссылку — бой начнётся, когда он её откроет.", send_invite: "Отправить вызов",
-  err: "Что-то пошло не так. Попробуй ещё раз.", no_tg: "Открой игру из Telegram: @",
-  zones: ["Голова", "Грудь", "Живот", "Пояс", "Ноги"], zonesTo: ["в голову", "в грудь", "в живот", "в пояс", "по ногам"],
-  tagMe: "Ты", tagOpp: "Соперник", you: "ты", hitCap: "бей сюда", blkCap: "защищай", weapon: "Оружие", shield: "Щит",
-  pickHint: "Нажми на <b class='a'>соперника</b> — куда бить, и на <b class='b'>себя</b> — что защищать.",
-  hitWord: "Бьёшь", blkWord: "Защищаешь", needPick: "Сначала выбери, куда бить и что защищать",
-  sp: { wall: ["Стена", "отбивает 1 удар", "🛡"], kick: ["Подлый пинок", "сквозь защиту", "🗡️"], second: ["2-е дыхание", "+15 здоровья", "✨"] },
-  spNeed: (n, have, ic, how) => `Нужно ${n} ${ic}, у тебя ${have}. ${how}`,
-  howHit: "🗡️ даётся за каждое твоё попадание.", howBlk: "🛡 даётся за каждый отбитый удар.", howSp: "✨ даётся за каждый пропущенный удар.",
-  once: "Второе дыхание — только раз за бой.",
-  tacHelp: "🗡️ попадания · 🛡 отбитые удары · ✨ пропущенные удары. Копи их на приёмы.",
-  saySome: "Напиши что-нибудь…", nomsg: "Тут пока тихо. Напиши первым — и соперник, и зрители увидят.",
-  watchers: (n) => `👀 ${n}`, slow: "Не так быстро 🙂", autoMove: "Не успеешь — ход сделают за тебя наугад.",
-  share_text: "Смотри, как мы подрались в Scuffle 😂", invite_text: "Вызываю тебя на бой в Scuffle. Посмотрим, кто кого!", none: "Пока боёв нет. Самое время начать.",
+  play_bot: "БОЙ С БОТОМ", challenge: "ВЫЗВАТЬ ДРУГА", how: "Как играть", look: "Образ", gear: "Снаряжение", matches: "ПОСЛЕДНИЕ БОИ", none: "Боёв пока нет.",
+  lv: "ур.", wins: "П", losses: "Пр", weapon: "Оружие", shield: "Щит", you: "ТЫ", opp: "СОПЕРНИК", round: "РАУНД",
+  comm: "КОММЕНТАТОР", turnN: (n) => n ? `ХОД ${n}` : "НАЧАЛО", attack: "АТАКА", defense: "ЗАЩИТА", go: "БОЙ!",
+  zones: ["Голова", "Грудь", "Живот", "Пояс", "Ноги"], shoutPh: "Боевой выкрик",
+  sp: { wall: "Стена: следующий удар по тебе отскочит", kick: "Подлый пинок: удар сквозь любую защиту, урон ×0.6", second: "Второе дыхание: +15 здоровья, раз за бой" },
+  spNeed: (n, have, how) => `нужно ${n}, у тебя ${have}. ${how}`, howHit: "Очко — за каждое твоё попадание.", howBlk: "Очко — за каждый отбитый удар.", howSp: "Очко — за каждый пропущенный удар.", once: "Второе дыхание — только раз за бой.",
+  waitMove: "Ждём соперника", waitFriend: "Ждём друга", invite: "ОТПРАВИТЬ ВЫЗОВ", spectator: "Ты зритель", share: "ПОДЕЛИТЬСЯ БОЕМ",
+  win: "ПОБЕДА", loss: "ПОРАЖЕНИЕ", draw: "НИЧЬЯ", again: "Ещё бой", home: "На главную", finished: "Бой окончен",
+  results: (n) => `ИТОГИ ХОДА ${n}`, nextTurn: (n) => `ХОД ${n}`, toResult: "К ИТОГУ БОЯ", chatK: "ЧАТ", log: "Лог боя", chat: "Чат",
+  nomsg: "Тут пока тихо.", saySome: "Сообщение", slow: "Не так быстро 🙂", autoMove: "10 секунд — потом ход сделают за тебя",
+  badge: { hit: "УДАР", crit: "КРИТ", block: "БЛОК", dodge: "УВОРОТ", wall: "СТЕНА", kick: "ПИНОК", second: "ДЫХАНИЕ", npc: "СЛУЧАЙ", finish: "ФИНАЛ", start: "СТАРТ" },
+  err: "Что-то пошло не так. Попробуй ещё раз.", no_tg: "Открой игру из Telegram: @", share_text: "Смотри, как мы подрались в Scuffle 😂", invite_text: "Вызываю тебя на бой в Scuffle. Посмотрим, кто кого!", gotit: "Понятно",
 } : {
-  arena: "Arena", play_bot: "Fight a bot", challenge: "Challenge a friend", recent: "Recent fights", level: "lv.", wins: "wins", losses: "losses",
-  look: "Look", how: "How to play", your_turn: "Your move", waiting_move: "Move made. Waiting for the opponent…", waiting_opp: "Waiting for your friend to accept…",
-  spectator: "You're watching", turn: "Turn", go: "Go!", shout: "Battle cry (optional)",
-  log: "Battle log", chat: "Chat", share: "Share the fight", again: "Fight again", home: "Home", win: "VICTORY", loss: "DEFEAT", draw: "DRAW",
-  finished: "Fight over", invite: "Send your friend the link — the fight starts when they open it.", send_invite: "Send the challenge",
-  err: "Something went wrong. Try again.", no_tg: "Open the game from Telegram: @",
-  zones: ["Head", "Chest", "Belly", "Waist", "Legs"], zonesTo: ["the head", "the chest", "the belly", "the waist", "the legs"],
-  tagMe: "You", tagOpp: "Opponent", you: "you", hitCap: "hit here", blkCap: "protect", weapon: "Weapon", shield: "Shield",
-  pickHint: "Tap the <b class='a'>opponent</b> to choose where to hit, and <b class='b'>yourself</b> to choose what to protect.",
-  hitWord: "Hitting", blkWord: "Protecting", needPick: "First choose where to hit and what to protect",
-  sp: { wall: ["Wall", "stops 1 hit", "🛡"], kick: ["Sneaky kick", "ignores block", "🗡️"], second: ["Second wind", "+15 health", "✨"] },
-  spNeed: (n, have, ic, how) => `Needs ${n} ${ic}, you have ${have}. ${how}`,
-  howHit: "You get 🗡️ for every hit you land.", howBlk: "You get 🛡 for every hit you block.", howSp: "You get ✨ for every hit you take.",
-  once: "Second wind works only once per fight.",
-  tacHelp: "🗡️ hits landed · 🛡 hits blocked · ✨ hits taken. Save them up for special moves.",
-  saySome: "Say something…", nomsg: "Quiet here. Write first — the opponent and the spectators will see it.",
-  watchers: (n) => `👀 ${n}`, slow: "Not so fast 🙂", autoMove: "If time runs out, a random move is made for you.",
-  share_text: "Look how we fought in Scuffle 😂", invite_text: "I challenge you to a fight in Scuffle. Let's see who wins!", none: "No fights yet. Time to start one.",
+  play_bot: "FIGHT A BOT", challenge: "CHALLENGE A FRIEND", how: "How to play", look: "Look", gear: "Gear", matches: "RECENT FIGHTS", none: "No fights yet.",
+  lv: "lv.", wins: "W", losses: "L", weapon: "Weapon", shield: "Shield", you: "YOU", opp: "OPPONENT", round: "ROUND",
+  comm: "COMMENTATOR", turnN: (n) => n ? `TURN ${n}` : "START", attack: "ATTACK", defense: "DEFENSE", go: "FIGHT!",
+  zones: ["Head", "Chest", "Belly", "Waist", "Legs"], shoutPh: "Battle cry",
+  sp: { wall: "Wall: the next hit on you bounces off", kick: "Sneaky kick: hits through any block, damage ×0.6", second: "Second wind: +15 health, once per fight" },
+  spNeed: (n, have, how) => `needs ${n}, you have ${have}. ${how}`, howHit: "A point for every hit you land.", howBlk: "A point for every hit you block.", howSp: "A point for every hit you take.", once: "Second wind works once per fight.",
+  waitMove: "Waiting for the opponent", waitFriend: "Waiting for your friend", invite: "SEND THE CHALLENGE", spectator: "You're watching", share: "SHARE THE FIGHT",
+  win: "VICTORY", loss: "DEFEAT", draw: "DRAW", again: "Fight again", home: "Home", finished: "Fight over",
+  results: (n) => `TURN ${n} RESULTS`, nextTurn: (n) => `TURN ${n}`, toResult: "TO THE RESULT", chatK: "CHAT", log: "Battle log", chat: "Chat",
+  nomsg: "Quiet here.", saySome: "Message", slow: "Not so fast 🙂", autoMove: "10 seconds — then a move is made for you",
+  badge: { hit: "HIT", crit: "CRIT", block: "BLOCK", dodge: "DODGE", wall: "WALL", kick: "KICK", second: "2ND WIND", npc: "ARENA", finish: "FINAL", start: "START" },
+  err: "Something went wrong. Try again.", no_tg: "Open the game from Telegram: @", share_text: "Look how we fought in Scuffle 😂", invite_text: "I challenge you to a fight in Scuffle. Let's see who wins!", gotit: "Got it",
 };
 
-const IMG = { m1: "img/m1.jpg", f1: "img/f1.jpg" };
 const $app = document.getElementById("app");
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const S = { fight: null, fid: null, atk: null, blk: null, special: null, tab: "log", poll: null, busy: false, skew: 0, seenChat: 0, timer: null };
+const S = { fight: null, fid: null, atk: null, stance: null, special: null, shoutOpen: false, shout: "", tab: "log", poll: null, busy: false, skew: 0, seenChat: 0, timer: null, flash: null, resTurn: null };
 const R = () => (S.fight && S.fight.rules) || DEF_RULES;
 
 async function call(action, extra) {
@@ -222,314 +238,288 @@ async function call(action, extra) {
 const haptic = (k) => { try { tg.HapticFeedback.impactOccurred(k || "light"); } catch (e) {} };
 const stopPoll = () => { if (S.poll) { clearTimeout(S.poll); S.poll = null; } };
 const botLink = (p) => `https://t.me/${BOT}?start=${p}`;
-function shareLink(url, text) {
-  const u = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, "_blank");
-}
+function shareLink(url, text) { const u = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`; if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, "_blank"); }
 let toastT = null;
 function toast(msg) { const el = document.getElementById("toast"); el.innerHTML = msg; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3200); }
 function setHTML(el, html) { if (el && el._h !== html) { el._h = html; el.innerHTML = html; } }
+const fig = (zs, on, off) => `<svg width="20" height="40" viewBox="0 0 30 60" aria-hidden="true"><circle cx="15" cy="7" r="6" fill="${zs.includes(0) ? on : off}"/><rect x="7" y="14" width="16" height="12" rx="2" fill="${zs.includes(1) ? on : off}"/><rect x="7" y="27" width="16" height="9" rx="2" fill="${zs.includes(2) ? on : off}"/><rect x="7" y="37" width="16" height="7" rx="2" fill="${zs.includes(3) ? on : off}"/><rect x="8" y="45" width="6" height="14" rx="2" fill="${zs.includes(4) ? on : off}"/><rect x="16" y="45" width="6" height="14" rx="2" fill="${zs.includes(4) ? on : off}"/></svg>`;
 
-// ------------------------------------------------------------ rules sheet
+// ------------------------------------------------------------ sheets
+function openSheet(html) { document.getElementById("sheetIn").innerHTML = html; document.getElementById("sheet").classList.add("on"); document.getElementById("sheetIn").scrollTop = 0; }
+function closeSheet() { document.getElementById("sheet").classList.remove("on"); if (S.resTurn != null) { S.resTurn = null; S.flash = null; render(); } }
+document.getElementById("sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closeSheet(); });
+document.getElementById("lcSheet").addEventListener("click", (e) => { if (e.target.id === "lcSheet") closeLC(); });
+
 function rulesHtml() {
   const r = R();
   const rows = T.zones.map((z, i) => `<tr><td>${z}</td><td>${r.dmg[i][0]}–${r.dmg[i][1]}</td></tr>`).join("");
-  return RU ? `
+  return (RU ? `
     <h2>Как играть</h2>
-    <p>Бой идёт по ходам. Каждый ход оба бойца <b>тайно</b> выбирают две вещи:</p>
-    <ul><li><b style="color:var(--p1)">куда бить</b> — одну зону соперника;</li><li><b style="color:var(--p2)">что защищать</b> — три соседние зоны у себя.</li></ul>
-    <p>Если твой удар пришёлся в защищённую зону — блок, урона нет. На ход ${r.turnSeconds} секунд, иначе ход сделают за тебя наугад.</p>
-    <h3>Урон по зонам</h3>
-    <table>${rows}</table>
-    <p>В голову бить выгоднее всего — но соперник это тоже знает и защищает голову. Ноги бьют слабо, зато их часто забывают закрыть.</p>
-    <p>Ещё бывает: <b>крит</b> (шанс ${r.critChance}%, урон ×${r.crit}) и <b>уворот</b> (${r.dodge}%, урона нет).</p>
-    <h3>Очки тактики</h3>
-    <ul><li>🗡️ <b>Удар</b> — +1 за каждое твоё попадание.</li><li>🛡 <b>Блок</b> — +1 за каждый удар, который ты отбил.</li><li>✨ <b>Дух</b> — +1 за каждый удар, который ты пропустил. Чем больше получаешь, тем злее.</li></ul>
+    <p>Каждый ход оба бойца тайно выбирают <b>атаку</b> — куда бить, и <b>защиту</b> — какие 3 зоны из 5 закрыть. Попал в закрытую зону — блок. На ход ${r.turnSeconds} секунд.</p>
+    <h3>Урон по зонам</h3><table>${rows}</table>
+    <p>Ещё бывает крит (${r.critChance}%, ×${r.crit}) и уворот (${r.dodge}%).</p>
     <h3>Приёмы</h3>
-    <ul><li>🧱 <b>Стена</b> (${r.wallCost} 🛡): следующий удар по тебе отскочит полностью, в любую зону.</li>
-    <li>🦶 <b>Подлый пинок</b> (${r.kickCost} 🗡️): твой удар пробивает любую защиту, но урон ×${r.kick}.</li>
-    <li>💚 <b>Второе дыхание</b> (${r.secondCost} ✨): +${r.secondHeal} здоровья. Только раз за бой.</li></ul>
-    <p>Приём выбираешь перед нажатием «Вперёд!». Очки тратятся.</p>
-    <h3>Снаряжение</h3>
-    <p>Оружие и щит видны в ячейках рядом с бойцом. Пока они для смеха — рассказчик вплетает их в лог. Позже будут влиять на бой.</p>
-    <h3>Чат и зрители</h3>
-    <p>Внизу два раздела: «Лог боя» и «Чат». В чате пишут оба бойца и зрители. Позови друзей посмотреть — кнопка «Поделиться боем».</p>
-    <div style="height:12px"></div><button class="btn dark" data-act="closeSheet">Понятно</button>` : `
+    <ul><li>🧱 <b>Стена</b> — ${r.wallCost} отбитых удара: следующий удар по тебе отскочит.</li>
+    <li>🦶 <b>Подлый пинок</b> — ${r.kickCost} попадания: удар сквозь любую защиту, урон ×${r.kick}.</li>
+    <li>💚 <b>Второе дыхание</b> — ${r.secondCost} пропущенных удара: +${r.secondHeal} здоровья, раз за бой.</li></ul>
+    <p>Белая плашка — комментатор, нажми для всего лога. Внизу — чат бойцов и зрителей.</p>` : `
     <h2>How to play</h2>
-    <p>The fight goes in turns. Every turn both fighters <b>secretly</b> choose two things:</p>
-    <ul><li><b style="color:var(--p1)">where to hit</b> — one zone of the opponent;</li><li><b style="color:var(--p2)">what to protect</b> — three neighbouring zones of your own.</li></ul>
-    <p>If your hit lands in a protected zone, it's blocked and does nothing. You have ${r.turnSeconds} seconds per turn, otherwise a random move is made for you.</p>
-    <h3>Damage by zone</h3>
-    <table>${rows}</table>
-    <p>The head pays best — but your opponent knows it and protects the head. Legs hurt less, but people forget to cover them.</p>
-    <p>Also possible: a <b>critical hit</b> (${r.critChance}% chance, damage ×${r.crit}) and a <b>dodge</b> (${r.dodge}%, no damage).</p>
-    <h3>Tactic points</h3>
-    <ul><li>🗡️ <b>Hit</b> — +1 for every hit you land.</li><li>🛡 <b>Block</b> — +1 for every hit you block.</li><li>✨ <b>Spirit</b> — +1 for every hit you take. The more it hurts, the angrier you get.</li></ul>
+    <p>Every turn both fighters secretly choose an <b>attack</b> — where to hit, and a <b>defense</b> — which 3 zones out of 5 to cover. Hit a covered zone — it's blocked. ${r.turnSeconds} seconds per turn.</p>
+    <h3>Damage by zone</h3><table>${rows}</table>
+    <p>Also possible: a critical hit (${r.critChance}%, ×${r.crit}) and a dodge (${r.dodge}%).</p>
     <h3>Special moves</h3>
-    <ul><li>🧱 <b>Wall</b> (${r.wallCost} 🛡): the next hit on you bounces off completely, any zone.</li>
-    <li>🦶 <b>Sneaky kick</b> (${r.kickCost} 🗡️): your hit goes through any block, but damage ×${r.kick}.</li>
-    <li>💚 <b>Second wind</b> (${r.secondCost} ✨): +${r.secondHeal} health. Once per fight.</li></ul>
-    <p>Pick a special before you press "Go!". It spends the points.</p>
-    <h3>Gear</h3>
-    <p>Your weapon and shield sit in the slots next to your fighter. For now they're just for laughs — the narrator uses them. Later they'll affect the fight.</p>
-    <h3>Chat and spectators</h3>
-    <p>At the bottom there are two tabs: "Battle log" and "Chat". Both fighters and spectators can write in the chat. Invite friends to watch with "Share the fight".</p>
-    <div style="height:12px"></div><button class="btn dark" data-act="closeSheet">Got it</button>`;
+    <ul><li>🧱 <b>Wall</b> — ${r.wallCost} blocked hits: the next hit on you bounces off.</li>
+    <li>🦶 <b>Sneaky kick</b> — ${r.kickCost} landed hits: hits through any block, damage ×${r.kick}.</li>
+    <li>💚 <b>Second wind</b> — ${r.secondCost} hits taken: +${r.secondHeal} health, once per fight.</li></ul>
+    <p>The white bar is the commentator, tap it for the full log. The chat of fighters and spectators runs at the bottom.</p>`)
+    + `<div style="height:14px"></div><button class="btn white" data-act="closeSheet">${T.gotit}</button>`;
 }
-function openRules() { document.getElementById("sheetIn").innerHTML = rulesHtml(); document.getElementById("sheet").classList.add("on"); document.getElementById("sheetIn").scrollTop = 0; }
-function closeSheet() { document.getElementById("sheet").classList.remove("on"); }
-document.getElementById("sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closeSheet(); });
-function firstTimeRules() { try { if (!localStorage.getItem("sc_rules")) { localStorage.setItem("sc_rules", "1"); openRules(); } } catch (e) {} }
 
 // ------------------------------------------------------------ home
 async function home() {
   stopPoll(); S.fid = null; S.fight = null;
   try { tg.BackButton.hide(); } catch (e) {}
-  $app.innerHTML = `<div class="top"><div class="logo">SCUFFLE</div><div class="r"><span>${T.arena}</span><button class="qbtn" data-act="rules">?</button></div></div><div class="center muted">…</div>`;
+  const top = `<div class="top"><div class="logo">SCUFFLE<i>TV</i></div><div class="r"><button class="qbtn" data-act="rules" aria-label="?">?</button></div></div>`;
+  $app.innerHTML = top + `<div class="center">…</div>`;
   let d;
-  try { d = await call("me"); } catch (e) { $app.innerHTML = `<div class="center">${esc(T.err)}</div>`; return; }
+  try { d = await call("me"); } catch (e) { $app.innerHTML = top + `<div class="center">${esc(T.err)}</div>`; return; }
   const p = d.player;
-  const recent = d.recent.length ? d.recent.map((f) => `<a href="#" data-act="open" data-id="${esc(f.id)}"><span>${esc(f.opponent || "…")}</span><span class="${f.result || ""}">${f.result ? T[f.result] : (f.status === "waiting" ? "…" : "🗡️")}</span></a>`).join("") : `<div class="muted">${esc(T.none)}</div>`;
-  $app.innerHTML = `<div class="top"><div class="logo">SCUFFLE</div><div class="r"><span>${T.arena}</span><button class="qbtn" data-act="rules">?</button></div></div>
-  <div class="wrap">
-    <div class="card"><div class="prof">
+  const recent = d.recent.length ? d.recent.map((f) => {
+    const cls = f.result || "live2", txt = f.result ? (f.result === "win" ? T.wins : f.result === "loss" ? T.losses : "=") : "●";
+    return `<a href="#" data-act="open" data-id="${esc(f.id)}"><span class="wl ${cls}">${txt}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.opponent || "…")}</span><span style="color:var(--muted)">›</span></a>`;
+  }).join("") : `<div class="empty">${esc(T.none)}</div>`;
+  $app.innerHTML = top + `<div class="wrap">
+    <div class="card">
       <div class="pp"><img src="${IMG[p.look] || IMG.m1}" alt=""></div>
-      <div style="min-width:0;flex:1">
-        <div class="fname" style="font-size:20px">${esc(p.name)}</div>
-        <div class="muted">${T.level} ${p.level} · ${p.wins} ${T.wins} · ${p.losses} ${T.losses}</div>
-        <div class="row" style="margin-top:8px">
-          <button class="slot" data-act="item" data-name="${esc(T.weapon + ": " + p.weaponName)}">${ICON[p.weapon] || "?"}</button>
-          <button class="slot" data-act="item" data-name="${esc(T.shield + ": " + p.shieldName)}">${ICON[p.shield] || "?"}</button>
-          <div class="muted" style="font-size:12px;line-height:1.3;align-self:center">${esc(p.weaponName)}<br>${esc(p.shieldName)}</div>
-        </div>
-        <div class="muted" style="margin-top:8px">${T.look}</div>
+      <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:6px">
+        <div class="pname">${esc(p.name)}</div>
+        <div class="rec"><span>${T.lv} ${p.level}</span><span style="color:#9BF0AC">${p.wins} ${T.wins}</span><span style="color:#FF9A9A">${p.losses} ${T.losses}</span></div>
+        <div class="lbl" style="margin-top:4px">${T.gear}</div>
+        <div class="slots"><button class="slot" data-act="item" data-name="${esc(T.weapon + ": " + p.weaponName)}">${ICON[p.weapon] || "?"}</button><button class="slot" data-act="item" data-name="${esc(T.shield + ": " + p.shieldName)}">${ICON[p.shield] || "?"}</button></div>
+        <div class="lbl">${T.look}</div>
         <div class="looks">${["m1", "f1"].map((k) => `<button data-act="look" data-look="${k}" class="${p.look === k ? "on" : ""}" aria-label="${k}"><img src="${IMG[k]}" alt=""></button>`).join("")}</div>
-      </div></div></div>
+      </div>
+    </div>
     <button class="btn" data-act="fightBot">${T.play_bot}</button>
     <div style="height:8px"></div>
-    <button class="btn dark" data-act="challenge">${T.challenge}</button>
-    <div style="height:8px"></div>
-    <button class="btn ghost" data-act="rules">${T.how}</button>
-    <div style="height:12px"></div>
-    <div class="card recent"><div class="h">${T.recent}</div>${recent}</div>
+    <button class="btn white" data-act="challenge">${T.challenge}</button>
+    <div style="height:14px"></div>
+    <div class="results"><h3>${T.matches}</h3>${recent}</div>
   </div>`;
-  firstTimeRules();
 }
 
 // ------------------------------------------------------------ fight
 async function openFight(id, action) {
   stopPoll();
-  $app.innerHTML = `<div class="center muted">…</div>`;
+  $app.innerHTML = `<div class="center">…</div>`;
   try { const r = await call(action, { id }); show(r.fight); }
   catch (e) { if (action === "join") { try { const r = await call("get", { id }); show(r.fight); return; } catch (e2) {} } $app.innerHTML = `<div class="center">${esc(T.err)}</div><div class="wrap"><button class="btn ghost" data-act="home">${T.home}</button></div>`; }
 }
 
 function buildShell(f) {
-  S.fid = f.id; S.atk = null; S.blk = null; S.special = null; S.tab = "log"; S.seenChat = (f.chat || []).length;
+  Object.assign(S, { fid: f.id, atk: null, stance: null, special: null, shoutOpen: false, shout: "", tab: "log", seenChat: (f.chat || []).length, flash: null, resTurn: null });
   $app.innerHTML = `<div class="fight">
-    <div class="top"><div class="logo">SCUFFLE</div><div class="r"><span id="hTurn"></span><span id="hWatch"></span><button class="qbtn" data-act="rules">?</button></div></div>
-    <div class="tbar" id="tbar"><div class="l"><b id="stTxt"></b><span class="clock" id="clock"></span></div><div class="prog"><div id="prog"></div></div></div>
-    <div class="arena"><div class="side left" id="sideL"></div><div class="vs">VS</div><div class="side right" id="sideR"></div></div>
-    <div class="ctl" id="ctl">
-      <div id="ctlTop"></div>
-      <div class="gorow" id="goRow"><input type="text" id="shout" maxlength="60" placeholder="${esc(T.shout)}"><button class="btn" data-act="go" id="bGo">${T.go}</button></div>
-    </div>
-    <div class="panel">
-      <div class="tabs"><button data-act="tab" data-tab="log" id="tLog">${T.log}</button><button data-act="tab" data-tab="chat" id="tChat">${T.chat}</button></div>
-      <div class="pbody" id="pLog"></div>
-      <div class="pbody" id="pChat" style="display:none"><div class="chatwrap"><div class="msgs" id="msgs"></div>
-        <div class="quick">${["😂", "🔥", "💀", "👏", "🐦"].map((e) => `<button data-act="quick" data-t="${e}">${e}</button>`).join("")}</div>
-        <div class="say"><input type="text" id="sayIn" maxlength="200" placeholder="${esc(T.saySome)}"><button class="btn" data-act="say">➤</button></div></div></div>
-    </div></div>`;
-  document.getElementById("sayIn").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+    <div class="top"><div class="logo">SCUFFLE<i>TV</i></div><div class="r"><span id="live"></span><span id="eye"></span><button class="qbtn" data-act="rules" aria-label="?">?</button></div></div>
+    <div class="score"><div class="sc L" id="scL"></div><div class="scC" id="scC"><small>${T.round}</small><b id="rnd"></b><span class="clock" id="clock"></span></div><div class="sc R" id="scR"></div></div>
+    <div class="stage" id="stage"></div>
+    <button class="comm" data-act="openLog"><span class="stripe"></span><span class="c" id="comm"></span></button>
+    <div class="ctl" id="ctl"></div>
+    <button class="ticker" data-act="openChat" id="ticker"></button>
+  </div>`;
   try { tg.BackButton.show(); } catch (e) {}
 }
 
-const mySide = (f) => f.me || 0;
-function sides(f) { // left = me (or p1 for spectators)
-  const L = f.me === 2 ? 2 : 1, Rr = L === 1 ? 2 : 1;
-  return { L, R: Rr, l: L === 1 ? f.p1 : f.p2, r: Rr === 1 ? f.p1 : f.p2 };
-}
-const sideColor = (n) => (n === 1 ? "var(--p1)" : "var(--p2)");
+const sides = (f) => { const L = f.me === 2 ? 2 : 1, Rr = L === 1 ? 2 : 1; return { L, R: Rr, l: L === 1 ? f.p1 : f.p2, r: Rr === 1 ? f.p1 : f.p2 }; };
 const canMove = (f) => f.status === "active" && f.me && !(f.me === 1 ? f.moved1 : f.moved2);
+const myTac = (f) => (f.me === 1 ? f.p1 : f.p2).tac || { hit: 0, block: 0, spirit: 0 };
 
-function sideHtml(s, n, isMe, role, f) {
-  if (!s) return `<div class="nm" style="color:#8C887F">?</div><div class="hpw"><div style="width:0"></div></div><div class="body"><div class="slots"><div class="slot empty"></div><div class="slot empty"></div></div><div class="por ph">?</div></div>`;
+function scoreHtml(s, side) {
+  if (!s) return `<div class="n"><b>?</b><span>—</span></div><div class="bar"><div style="width:0"></div></div>`;
   const hp = Math.max(0, s.hp);
-  const active = canMove(f);
-  let zones = "";
-  if (role) {
-    const blkSet = S.blk == null ? [] : BLOCKS[S.blk];
-    zones = ZY.map(([a, b], i) => {
-      const on = role === "atk" ? S.atk === i : blkSet.includes(i);
-      const label = role === "atk" ? `${T.zones[i]} ${R().dmg[i][0]}–${R().dmg[i][1]}` : T.zones[i];
-      return `<button class="zn ${role} ${on ? "on" : ""}" data-act="${role}" data-z="${i}" style="top:${a}%;height:${b - a}%"><em>${on && role === "atk" ? "🎯 " : on ? "🛡 " : ""}${label}</em></button>`;
-    }).join("");
+  const nm = `<b>${esc(s.name)}</b>`, num = `<span>${hp}</span>`;
+  return `<div class="n">${side === "L" ? nm + num : num + nm}</div><div class="bar"><div style="width:${hp}%"></div></div>`;
+}
+
+function porHtml(s, side, f) {
+  if (!s) return `<div class="por ${side}"><div class="tint"></div><div class="shade"></div><div class="tag">?</div></div>`;
+  let bands = "";
+  if (f.status === "active" && f.me) {
+    if (side === "R" && S.atk != null) bands = `<div class="band atk" style="top:${ZY[S.atk][0]}%;height:${ZY[S.atk][1] - ZY[S.atk][0]}%"></div>`;
+    if (side === "L" && S.stance != null) bands = BLOCKS[S.stance].map((i) => `<div class="band blk" style="top:${ZY[i][0]}%;height:${ZY[i][1] - ZY[i][0]}%"></div>`).join("");
   }
-  const t = s.tac || { hit: 0, block: 0, spirit: 0 };
-  return `<div class="nm" style="color:${sideColor(n)}">${esc(s.name)}<small>${T.level} ${s.level}</small></div>
-    <div class="hpw"><div style="width:${hp}%;background:${hp > 35 ? "var(--hp)" : "var(--warn)"}"></div><span>${hp} / 100</span></div>
-    <div class="body">
-      <div class="slots">
-        <button class="slot" data-act="item" data-name="${esc(T.weapon + ": " + s.weaponName)}">${ICON[s.weapon] || "?"}</button>
-        <button class="slot" data-act="item" data-name="${esc(T.shield + ": " + s.shieldName)}">${ICON[s.shield] || "?"}</button>
-      </div>
-      <div><div class="por ${role && active ? "" : "off"}"><img src="${IMG[s.look] || IMG.m1}" alt="">${zones}</div>
-      ${role && active ? `<div class="cap" style="color:${role === "atk" ? "var(--p1)" : "var(--p2)"}">${role === "atk" ? "🎯 " + T.hitCap : "🛡 " + T.blkCap}</div>` : ""}</div>
-    </div>
-    <div class="tacs"><button class="tac" data-act="tacs">🗡️${t.hit}</button><button class="tac" data-act="tacs">🛡${t.block}</button><button class="tac" data-act="tacs">✨${t.spirit}</button></div>`;
+  let fx = "";
+  const fl = S.flash && S.flash[side];
+  if (fl) fx = `${fl.dmg ? `<div class="flash"></div>` : ""}<div class="hit ${fl.dmg ? "" : "heal"}" style="top:30%">${fl.text}</div>`;
+  const tag = f.me ? (side === "L" ? T.you : T.opp) : esc(s.name);
+  return `<div class="por ${side}"><img src="${IMG[s.look] || IMG.m1}" alt=""><div class="tint"></div><div class="shade"></div>${bands}${fx}
+    <div class="slots"><button class="slot" data-act="item" data-name="${esc(T.weapon + ": " + s.weaponName)}">${ICON[s.weapon] || "?"}</button><button class="slot" data-act="item" data-name="${esc(T.shield + ": " + s.shieldName)}">${ICON[s.shield] || "?"}</button></div>
+    <div class="tag">${tag}</div></div>`;
 }
 
-function pickLine() {
-  if (S.atk == null || S.blk == null) return `<div class="pickline">${T.pickHint}</div>`;
-  const d = R().dmg[S.atk];
-  return `<div class="pickline">🎯 ${T.hitWord}: <b class="a">${T.zonesTo[S.atk]} (${d[0]}–${d[1]})</b><br>🛡 ${T.blkWord}: <b class="b">${BLOCKS[S.blk].map((i) => T.zones[i].toLowerCase()).join(", ")}</b></div>`;
+function deltaHtml(l, sd, dark) {
+  if (!l.delta) return "";
+  const c = l.whoSide === sd.L ? (dark ? RED : "#B3161A") : (dark ? BLUE : "#1F4FB8");
+  return ` <span class="dl" style="color:${c}">(${esc(l.who || "")} ${esc(l.delta)})</span>`;
 }
+const lineText = (l) => (l.shout && !String(l.text).includes(l.shout) ? `«${esc(l.shout)}» ` : "") + esc(l.text);
 
-function specsHtml(t) {
-  const r = R();
-  const defs = [["wall", t.block, r.wallCost, "🧱"], ["kick", t.hit, r.kickCost, "🦶"], ["second", t.spirit, r.secondCost, "💚"]];
-  return `<div class="specs">${defs.map(([k, have, need, ic]) => {
-    const ready = have >= need && !(k === "second" && t.second);
-    const [name, desc, pt] = T.sp[k];
-    return `<button class="sp ${ready ? "ready" : ""} ${S.special === k ? "on" : ""}" data-act="sp" data-sp="${k}"><div class="t">${ic} ${name}</div><div class="d">${desc}</div><div class="c">${k === "second" && t.second ? "✓" : Math.min(have, need) + "/" + need + " " + pt}</div></button>`;
-  }).join("")}</div>`;
-}
-
-function logHtml(f) {
+function commHtml(f, sd) {
   const log = f.log || [];
-  if (!log.length) return `<div class="empty">…</div>`;
-  let prevT = null;
-  return log.slice().reverse().map((l) => {
-    let dl = "";
-    if (l.delta) {
-      const plus = l.delta.startsWith("+");
-      dl = ` <span class="dl">(${l.who ? `<span style="color:${sideColor(l.whoSide)}">${esc(l.who)}</span> ` : ""}<span class="${plus ? "p" : "m"}">${esc(l.delta)}</span>)</span>`;
-    } else if (l.kind === "block" || l.kind === "wall" || l.kind === "dodge") dl = ` <span class="dl" style="color:var(--muted)">(0)</span>`;
-    const nt = prevT !== null && prevT !== l.t ? "newturn" : ""; prevT = l.t;
-    const cry = l.shout && !String(l.text).includes(l.shout) ? `<b style="color:${sideColor(l.side)}">📣 «${esc(l.shout)}»</b> ` : "";
-    return `<div class="ln ${l.kind === "npc" ? "npc" : ""} ${l.kind === "finish" ? "fin" : ""} ${nt}"><span class="ic">${LOGI[l.kind] || "•"}</span><div class="tx"><span class="tn">${l.t ? T.turn + " " + l.t : "·"}</span>${cry}${esc(l.text)}${dl}</div></div>`;
-  }).join("");
+  const l = log[log.length - 1];
+  if (!l) return `<div class="h">🎙 ${T.comm}</div><div class="t">…</div>`;
+  return `<div class="h">🎙 ${T.comm} · ${T.turnN(l.t)}</div><div class="t">${lineText(l)}${deltaHtml(l, sd)}</div>`;
 }
 
-function chatHtml(f) {
+function ctlHtml(f) {
+  const r = R();
+  if (f.status === "waiting") {
+    return f.me === 1 ? `<div class="waitbox"><div class="dots"><i></i><i></i><i></i></div>${T.waitFriend}</div><div class="grow"></div><button class="btn" data-act="invite">${T.invite}</button>` : `<div class="waitbox">${T.spectator}</div>`;
+  }
+  if (f.status === "finished") {
+    const res = !f.me ? null : f.winner === 0 ? "draw" : f.winner === f.me ? "win" : "loss";
+    return `${res ? `<div class="big" style="color:${res === "win" ? "#6BE584" : res === "loss" ? RED : "#fff"}">${T[res]}</div>` : `<div class="waitbox">${T.finished}</div>`}
+      <div class="grow"></div><button class="btn" data-act="share">${T.share}</button>
+      <div class="row"><button class="btn ghost" data-act="again">${T.again}</button><button class="btn ghost" data-act="home">${T.home}</button></div>`;
+  }
+  if (!f.me) return `<div class="waitbox">👀 ${T.spectator}</div><div class="grow"></div><button class="btn" data-act="share">${T.share}</button>`;
+  if (!canMove(f)) return `<div class="waitbox"><div class="dots"><i></i><i></i><i></i></div>${T.waitMove}</div>`;
+  const atk = T.zones.map((z, i) => { const on = S.atk === i; return `<button class="tile ${on ? "on" : ""}" data-act="atk" data-z="${i}" aria-label="${z}">${fig([i], on ? "#fff" : RED, on ? "rgba(255,255,255,.35)" : "#3A4766")}<span class="dm">${r.dmg[i][0]}–${r.dmg[i][1]}</span></button>`; }).join("");
+  const def = BLOCKS.map((zs, i) => { const on = S.stance === i; return `<button class="tile ${on ? "onb" : ""}" data-act="stance" data-z="${i}" aria-label="${zs.map((k) => T.zones[k]).join(", ")}">${fig(zs, on ? "#fff" : BLUE, on ? "rgba(255,255,255,.3)" : "#3A4766")}</button>`; }).join("");
+  const t = myTac(f);
+  const specs = [["wall", t.block, r.wallCost], ["kick", t.hit, r.kickCost], ["second", t.spirit, r.secondCost]].map(([k, have, need]) => {
+    const used = k === "second" && t.second, ready = have >= need && !used, on = S.special === k;
+    return `<button class="ib ${on ? "on" : ready ? "ready" : ""}" data-act="sp" data-sp="${k}" aria-label="${T.sp[k]}">${SPI[k]}<u>${used ? "✓" : Math.min(have, need) + "/" + need}</u></button>`;
+  }).join("");
+  const ok = S.atk != null && S.stance != null;
+  return `<div class="rl">${T.attack}</div><div class="tiles" id="rowAtk">${atk}</div>
+    <div class="rl" style="margin-top:2px">${T.defense}</div><div class="tiles" id="rowDef">${def}</div>
+    ${S.shoutOpen ? `<input type="text" id="shout" maxlength="60" placeholder="${esc(T.shoutPh)}">` : ""}
+    <div class="grow"></div>
+    <div class="acts">${specs}<button class="ib plain" data-act="shoutOpen" aria-label="${esc(T.shoutPh)}">📣</button><button class="btn ${ok ? "" : "off"}" data-act="go" id="bGo">${T.go}</button></div>`;
+}
+
+function tickerHtml(f) {
   const c = f.chat || [];
-  if (!c.length) return `<div class="empty">${T.nomsg}</div>`;
-  return c.map((m) => `<div class="msg"><b style="color:${m.role ? sideColor(m.role) : "#6D695F"}">${m.role ? "" : "👀 "}${esc(m.name)}:</b>${esc(m.text)}</div>`).join("");
+  const unread = c.length - S.seenChat;
+  const last = c.slice(-2).map((m) => `<b>${esc(m.name)}:</b> ${esc(m.text)}`).join("   ·   ");
+  return `<span class="k">${T.chatK}${unread > 0 ? " · " + unread : ""}</span><span class="m">${last || "…"}</span>`;
 }
 
 function show(f) {
   stopPoll();
   if (f.serverNow) S.skew = f.serverNow - Date.now();
-  if (S.fid !== f.id || !document.getElementById("sideL")) buildShell(f);
-  const prevTurn = S.fight && S.fight.id === f.id ? S.fight.turn : f.turn;
+  const same = S.fight && S.fight.id === f.id && document.getElementById("stage");
+  if (!same) buildShell(f);
+  const prev = same ? S.fight : null;
   S.fight = f;
-  if (f.turn !== prevTurn) S.special = null;
+  if (prev && (f.turn > prev.turn || (prev.status === "active" && f.status === "finished"))) {
+    S.special = null; S.shoutOpen = false; S.shout = "";
+    showResults(f, f.status === "finished" && f.turn === prev.turn ? prev.turn : f.turn - 1);
+  }
   render();
-  if (f.status !== "finished" && f.me) firstTimeRules();
   schedulePoll();
 }
 
-function render() {
-  const f = S.fight; if (!f) return;
+function showResults(f, turn) {
   const sd = sides(f);
-  const active = canMove(f);
-  const iMoved = f.me && f.status === "active" && !active;
-  document.getElementById("hTurn").textContent = f.status === "waiting" ? "" : `${T.turn} ${f.turn}`;
-  document.getElementById("hWatch").textContent = f.spectators ? T.watchers(f.spectators) : "";
-  let st = "";
-  if (f.status === "waiting") st = f.me === 1 ? T.waiting_opp : T.spectator;
-  else if (f.status === "active") st = !f.me ? T.spectator : iMoved ? T.waiting_move : T.your_turn;
-  else st = T.finished;
-  document.getElementById("stTxt").textContent = st;
+  const lines = (f.log || []).filter((l) => l.t === turn && l.kind !== "start");
+  if (!lines.length) return;
+  S.resTurn = turn;
+  const sum = { L: 0, R: 0 };
+  lines.forEach((l) => { if (!l.delta) return; const v = parseInt(l.delta.replace("−", "-"), 10) || 0; sum[l.whoSide === sd.L ? "L" : "R"] += v; });
+  S.flash = {};
+  ["L", "R"].forEach((k) => { if (sum[k]) S.flash[k] = { text: (sum[k] > 0 ? "+" : "−") + Math.abs(sum[k]), dmg: sum[k] < 0 }; });
+  haptic("heavy");
+  const cards = lines.map((l) => {
+    const col = l.kind === "npc" ? "#B08900" : l.kind === "finish" ? "#141414" : ["block", "dodge", "wall"].includes(l.kind) ? "#5A6478" : l.side === sd.L ? "#B3161A" : "#1F4FB8";
+    return `<div class="res"><span class="bd" style="background:${col}">${T.badge[l.kind] || "•"}</span><div class="tx">${lineText(l)}${deltaHtml(l, sd)}</div></div>`;
+  }).join("");
+  const btn = f.status === "finished" ? T.toResult : T.nextTurn(f.turn);
+  setTimeout(() => openSheet(`<h2>${T.results(turn)}</h2>${cards}<div style="height:6px"></div><button class="btn" data-act="closeSheet">${btn}</button>`), 650);
+}
 
-  const meRole = f.me && f.status === "active" ? "blk" : null;
-  const oppRole = f.me && f.status === "active" ? "atk" : null;
-  const eL = document.getElementById("sideL"), eR = document.getElementById("sideR");
-  eL.className = "side left c" + sd.L; eR.className = "side right c" + sd.R;
-  const tagL = f.me ? T.tagMe : (sd.l ? sd.l.name : ""), tagR = f.me ? T.tagOpp : (sd.r ? sd.r.name : "");
-  setHTML(eL, `<div class="tag">${esc(tagL)}</div>` + sideHtml(sd.l, sd.L, !!f.me, meRole, f));
-  setHTML(eR, `<div class="tag">${esc(tagR)}</div>` + sideHtml(sd.r, sd.R, false, oppRole, f));
-
-  let top = "";
-  const goRow = document.getElementById("goRow");
-  if (f.status === "waiting") {
-    top = f.me === 1 ? `<div class="pickline" style="margin-bottom:6px">${T.invite}</div><button class="btn dark" data-act="invite">${T.send_invite}</button>` : "";
-    goRow.style.display = "none";
-  } else if (f.status === "active") {
-    if (active) { top = pickLine() + specsHtml((f.me === 1 ? f.p1 : f.p2).tac); goRow.style.display = ""; }
-    else { top = f.me ? `<div class="pickline">${pickLine().replace(/^<div class="pickline">|<\/div>$/g, "")}</div>` : ""; goRow.style.display = "none"; }
-  } else {
-    const res = !f.me ? null : f.winner === 0 ? "draw" : f.winner === f.me ? "win" : "loss";
-    top = `<div class="result">${res ? `<div class="big" style="color:${res === "win" ? "var(--hp)" : res === "loss" ? "var(--p1)" : "var(--ink)"}">${T[res]}</div><div style="height:8px"></div>` : ""}
-      <button class="btn" data-act="share">${T.share}</button><div style="height:6px"></div>
-      <div class="row"><button class="btn ghost" data-act="again">${T.again}</button><button class="btn ghost" data-act="home">${T.home}</button></div></div>`;
-    goRow.style.display = "none";
-  }
-  setHTML(document.getElementById("ctlTop"), top);
-
-  // panel
-  document.getElementById("tLog").classList.toggle("on", S.tab === "log");
-  document.getElementById("tChat").classList.toggle("on", S.tab === "chat");
-  document.getElementById("pLog").style.display = S.tab === "log" ? "" : "none";
-  document.getElementById("pChat").style.display = S.tab === "chat" ? "" : "none";
-  setHTML(document.getElementById("pLog"), logHtml(f));
-  const msgs = document.getElementById("msgs");
-  const atBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 40;
-  setHTML(msgs, chatHtml(f));
-  if (atBottom || S.forceBottom) { msgs.scrollTop = msgs.scrollHeight; S.forceBottom = false; }
-  const n = (f.chat || []).length;
-  if (S.tab === "chat") S.seenChat = n;
-  const unread = n - S.seenChat;
-  document.getElementById("tChat").innerHTML = `${T.chat}${unread > 0 ? `<span class="cnt">${unread}</span>` : ""}`;
+function render() {
+  const f = S.fight; if (!f || !document.getElementById("stage")) return;
+  const sd = sides(f);
+  document.getElementById("live").innerHTML = f.status === "active" ? `<span class="live">LIVE</span>` : "";
+  document.getElementById("eye").textContent = f.spectators ? `👁 ${f.spectators}` : "";
+  setHTML(document.getElementById("scL"), scoreHtml(sd.l, "L"));
+  setHTML(document.getElementById("scR"), scoreHtml(sd.r, "R"));
+  document.getElementById("rnd").textContent = f.status === "waiting" ? "—" : f.turn;
+  setHTML(document.getElementById("stage"), porHtml(sd.l, "L", f) + porHtml(sd.r, "R", f));
+  setHTML(document.getElementById("comm"), commHtml(f, sd));
+  setHTML(document.getElementById("ctl"), ctlHtml(f));
+  const sh = document.getElementById("shout");
+  if (sh && !sh._wired) { sh._wired = 1; sh.value = S.shout; sh.addEventListener("input", () => { S.shout = sh.value; }); }
+  setHTML(document.getElementById("ticker"), tickerHtml(f));
+  if (document.getElementById("lcSheet").classList.contains("on")) renderLC();
   tick();
 }
 
 function tick() {
   clearTimeout(S.timer);
-  const f = S.fight, bar = document.getElementById("tbar");
-  if (!f || !bar) return;
-  const clock = document.getElementById("clock"), prog = document.getElementById("prog");
-  if (f.status !== "active" || !f.deadline) { clock.textContent = ""; prog.style.width = f.status === "finished" ? "0%" : "100%"; bar.classList.remove("hurry"); return; }
-  const total = R().turnSeconds;
+  const f = S.fight, clock = document.getElementById("clock"), box = document.getElementById("scC");
+  if (!f || !clock) return;
+  if (f.status !== "active" || !f.deadline) { clock.textContent = ""; box.classList.remove("hurry"); return; }
   const s = Math.max(0, Math.round((new Date(f.deadline).getTime() - (Date.now() + S.skew)) / 1000));
-  clock.textContent = `⏱ 0:${String(Math.min(s, 59)).padStart(2, "0")}`;
-  prog.style.width = Math.min(100, (s / total) * 100) + "%";
-  bar.classList.toggle("hurry", s <= 10 && canMove(f));
+  clock.textContent = `0:${String(Math.min(s, 59)).padStart(2, "0")}`;
+  box.classList.toggle("hurry", s <= 10 && canMove(f));
   if (s === 10 && canMove(f)) { haptic("medium"); toast(T.autoMove); }
   S.timer = setTimeout(tick, 1000);
 }
 
 function schedulePoll() {
   const f = S.fight; if (!f) return;
-  const delay = f.status === "finished" ? 6000 : 2500;
   S.poll = setTimeout(async () => {
     if (!S.fight || S.fight.id !== f.id) return;
-    try { const r = await call("get", { id: f.id }); if (S.fid === f.id) show(r.fight); }
-    catch (e) { schedulePoll(); }
-  }, delay);
+    try { const r = await call("get", { id: f.id }); if (S.fid === f.id) show(r.fight); } catch (e) { schedulePoll(); }
+  }, f.status === "finished" ? 6000 : 2500);
 }
 
+function shakeRow(id) { const el = document.getElementById(id); if (!el) return; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
 async function sendMove() {
   const f = S.fight;
   if (S.busy || !canMove(f)) return;
-  if (S.atk == null || S.blk == null) { toast(T.needPick); haptic("medium"); return; }
-  S.busy = true; const go = document.getElementById("bGo"); go.disabled = true; haptic("heavy");
-  const sh = document.getElementById("shout");
+  if (S.atk == null || S.stance == null) { haptic("medium"); if (S.atk == null) shakeRow("rowAtk"); if (S.stance == null) shakeRow("rowDef"); return; }
+  S.busy = true; const go = document.getElementById("bGo"); if (go) go.disabled = true; haptic("heavy");
   try {
-    const r = await call("move", { id: f.id, move: { atk: S.atk, blk: S.blk, special: S.special, shout: sh.value } });
-    sh.value = ""; S.busy = false; go.disabled = false; S.tab = "log"; show(r.fight);
-    document.getElementById("pLog").scrollTop = 0;
-  } catch (e) { S.busy = false; go.disabled = false; toast(T.err); }
+    const r = await call("move", { id: f.id, move: { atk: S.atk, blk: S.stance, special: S.special, shout: S.shout } });
+    S.busy = false; show(r.fight);
+  } catch (e) { S.busy = false; if (go) go.disabled = false; toast(T.err); }
 }
 
+// ------------------------------------------------------------ log + chat sheet
+function openLC(tab) { S.tab = tab; document.getElementById("lcSheet").classList.add("on"); renderLC(true); }
+function closeLC() { document.getElementById("lcSheet").classList.remove("on"); render(); }
+function renderLC(scroll) {
+  const f = S.fight; if (!f) return;
+  const sd = sides(f), c = f.chat || [];
+  if (S.tab === "chat") S.seenChat = c.length;
+  const unread = c.length - S.seenChat;
+  document.getElementById("tLog").textContent = T.log;
+  document.getElementById("tChat").innerHTML = T.chat + (unread > 0 ? `<span class="cnt">${unread}</span>` : "") + (f.spectators ? ` · 👁 ${f.spectators}` : "");
+  document.getElementById("tLog").classList.toggle("on", S.tab === "log");
+  document.getElementById("tChat").classList.toggle("on", S.tab === "chat");
+  document.getElementById("pLog").style.display = S.tab === "log" ? "" : "none";
+  document.getElementById("pChat").style.display = S.tab === "chat" ? "" : "none";
+  document.getElementById("chatCtl").style.display = S.tab === "chat" ? "" : "none";
+  const log = (f.log || []).slice().reverse();
+  setHTML(document.getElementById("pLog"), log.length ? log.map((l) => `<div class="ln ${l.kind === "npc" ? "npc" : ""}"><span class="tn">${T.turnN(l.t)}</span>${lineText(l)}${deltaHtml(l, sd, true)}</div>`).join("") : `<div class="empty">…</div>`);
+  const pane = document.getElementById("pChat");
+  const atBottom = pane.scrollHeight - pane.scrollTop - pane.clientHeight < 40;
+  setHTML(document.getElementById("msgs"), c.length ? c.map((m) => `<div class="msg ${m.role && m.role === f.me ? "mine" : ""}"><div class="who" style="color:${m.role ? (m.role === sd.L ? RED : BLUE) : "#93A0BC"}">${m.role ? "" : "👀 "}${esc(m.name)}</div><div class="tx">${esc(m.text)}</div></div>`).join("") : `<div class="empty">${T.nomsg}</div>`);
+  if (atBottom || scroll) pane.scrollTop = pane.scrollHeight;
+}
+document.getElementById("quick").innerHTML = ["😂", "🔥", "💀", "👏", "🐦"].map((e) => `<button data-act="quick" data-t="${e}">${e}</button>`).join("");
+document.getElementById("sayIn").placeholder = T.saySome;
+document.getElementById("sayIn").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
 async function sendChat(text) {
   const inp = document.getElementById("sayIn");
   const t = (text || inp.value).trim();
   if (!t || !S.fight) return;
   if (!text) inp.value = "";
   haptic();
-  try { const r = await call("say", { id: S.fight.id, text: t }); S.forceBottom = true; show(r.fight); }
+  try { const r = await call("say", { id: S.fight.id, text: t }); show(r.fight); renderLC(true); }
   catch (e) { if (!text) inp.value = t; toast(e.code === "slow" ? T.slow : T.err); }
 }
 
@@ -539,35 +529,41 @@ document.addEventListener("click", async (e) => {
   const a = b.dataset.act, f = S.fight;
   if (b.tagName === "A") e.preventDefault();
   switch (a) {
-    case "rules": haptic(); openRules(); break;
+    case "rules": haptic(); openSheet(rulesHtml()); break;
     case "closeSheet": closeSheet(); break;
     case "home": home(); break;
     case "open": openFight(b.dataset.id, "get"); break;
     case "look": haptic(); await call("set_look", { look: b.dataset.look }).catch(() => {}); home(); break;
     case "item": toast(esc(b.dataset.name)); break;
-    case "tacs": toast(T.tacHelp); break;
     case "fightBot": b.disabled = true; haptic("medium"); try { const r = await call("fight_bot"); show(r.fight); } catch (er) { b.disabled = false; toast(T.err); } break;
     case "challenge": b.disabled = true; haptic("medium"); try { const r = await call("challenge"); show(r.fight); shareLink(botLink("f_" + r.fight.id), T.invite_text); } catch (er) { b.disabled = false; toast(T.err); } break;
     case "invite": shareLink(botLink("f_" + f.id), T.invite_text); break;
     case "share": shareLink(botLink("v_" + f.id), T.share_text); break;
     case "again": b.disabled = true; try { const r = await call(f.vsBot ? "fight_bot" : "challenge"); show(r.fight); if (!f.vsBot) shareLink(botLink("f_" + r.fight.id), T.invite_text); } catch (er) { b.disabled = false; toast(T.err); } break;
     case "atk": if (!canMove(f)) break; haptic(); S.atk = +b.dataset.z; render(); break;
-    case "blk": if (!canMove(f)) break; haptic(); S.blk = (+b.dataset.z + 4) % 5; render(); break;
+    case "stance": if (!canMove(f)) break; haptic(); S.stance = +b.dataset.z; render(); break;
+    case "shoutOpen": S.shoutOpen = !S.shoutOpen; render(); if (S.shoutOpen) setTimeout(() => { const i = document.getElementById("shout"); if (i) i.focus(); }, 50); break;
     case "sp": {
       if (!canMove(f)) break;
-      const k = b.dataset.sp, t = (f.me === 1 ? f.p1 : f.p2).tac, r = R();
+      const k = b.dataset.sp, t = myTac(f), r = R();
       const need = { wall: r.wallCost, kick: r.kickCost, second: r.secondCost }[k], have = { wall: t.block, kick: t.hit, second: t.spirit }[k];
       if (k === "second" && t.second) { toast(T.once); break; }
-      if (have < need) { toast(T.spNeed(need, have, T.sp[k][2], { wall: T.howBlk, kick: T.howHit, second: T.howSp }[k])); break; }
-      haptic(); S.special = S.special === k ? null : k; render(); break;
+      if (have < need) { toast(`${SPI[k]} ${T.sp[k]} — ${T.spNeed(need, have, { wall: T.howBlk, kick: T.howHit, second: T.howSp }[k])}`); break; }
+      haptic(); S.special = S.special === k ? null : k; if (S.special) toast(`${SPI[k]} ${T.sp[k]}`); render(); break;
     }
     case "go": sendMove(); break;
-    case "tab": S.tab = b.dataset.tab; if (S.tab === "chat") S.forceBottom = true; render(); break;
+    case "openLog": haptic(); openLC("log"); break;
+    case "openChat": haptic(); openLC("chat"); break;
+    case "tab": S.tab = b.dataset.tab; renderLC(true); break;
     case "say": sendChat(); break;
     case "quick": sendChat(b.dataset.t); break;
   }
 });
-if (tg) tg.BackButton.onClick(() => home());
+if (tg) tg.BackButton.onClick(() => {
+  if (document.getElementById("lcSheet").classList.contains("on")) closeLC();
+  else if (document.getElementById("sheet").classList.contains("on")) closeSheet();
+  else home();
+});
 
 // ------------------------------------------------------------ boot
 (function boot() {
