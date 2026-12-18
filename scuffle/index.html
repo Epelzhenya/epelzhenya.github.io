@@ -96,6 +96,9 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .por{position:relative;height:clamp(140px,24vh,220px);overflow:hidden}
 .por.L{clip-path:polygon(0 0,100% 0,92% 100%,0 100%);background:radial-gradient(60% 12% at 50% 97%,rgba(0,0,0,.5),transparent 70%),radial-gradient(90% 75% at 45% 35%,#E0403A,#7A0E12);padding:8px 14px 2px 6px}
 .por.R{clip-path:polygon(8% 0,100% 0,100% 100%,0 100%);background:radial-gradient(60% 12% at 50% 97%,rgba(0,0,0,.5),transparent 70%),radial-gradient(90% 75% at 55% 35%,#3D72E0,#122E70);padding:8px 6px 2px 14px}
+.stage.loc{background-size:cover;background-position:50% 60%;padding-top:0;margin:8px 10px 0;padding:0;border-radius:6px;overflow:hidden;gap:0}
+.stage.loc .por.L{clip-path:none;background:radial-gradient(60% 10% at 50% 97%,rgba(0,0,0,.55),transparent 70%),linear-gradient(90deg,rgba(200,30,30,.38),rgba(200,30,30,0) 85%);box-shadow:inset 4px 0 0 #E0302A}
+.stage.loc .por.R{clip-path:none;background:radial-gradient(60% 10% at 50% 97%,rgba(0,0,0,.55),transparent 70%),linear-gradient(270deg,rgba(40,90,220,.38),rgba(40,90,220,0) 85%);box-shadow:inset -4px 0 0 #3D72E0}
 .por.L .tint{background:rgba(179,22,26,.42)}.por.R .tint{background:rgba(31,79,184,.42)}
 .por .shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 78%,rgba(7,11,22,.6));pointer-events:none}
 .por .tag{position:absolute;bottom:10px;font-size:10px;font-weight:800;letter-spacing:1.5px;background:#fff;padding:3px 7px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -223,6 +226,7 @@ const BOT_STANDIN = { bot_intern: "m1", bot_auntie: "f3", bot_gamer: "m1", bot_n
 const BOT_ART = {};
 const imgOf = (look) => LOOKS.includes(look) ? `img/fighter_${look}.webp` : BOT_ART[look] ? `img/${look}.webp` : `img/fighter_${BOT_STANDIN[look] || "m1"}.webp`;
 const GENNADY = "img/npc_gennady.webp";
+const LOC_ART = { arena: "loc_arena.webp" };  // add keys as location images arrive
 const RED = "#FF5A5A", BLUE = "#7EA6FF";
 
 const T = RU ? {
@@ -510,7 +514,9 @@ function render() {
   setHTML(document.getElementById("scL"), scoreHtml(sd.l, "L"));
   setHTML(document.getElementById("scR"), scoreHtml(sd.r, "R"));
   document.getElementById("rnd").textContent = f.status === "waiting" ? "—" : f.turn;
-  setHTML(document.getElementById("stage"), porHtml(sd.l, "L", f) + porHtml(sd.r, "R", f) + (S.cameo ? `<img class="cameo" src="${GENNADY}" alt="">` : ""));
+  const stEl = document.getElementById("stage"), locImg = LOC_ART[f.location];
+  stEl.classList.toggle("loc", !!locImg); stEl.style.backgroundImage = locImg ? `url(img/${locImg})` : "";
+  setHTML(stEl, porHtml(sd.l, "L", f) + porHtml(sd.r, "R", f) + (S.cameo ? `<img class="cameo" src="${GENNADY}" alt="">` : ""));
   setHTML(document.getElementById("comm"), commHtml(f, sd));
   setHTML(document.getElementById("ctl"), ctlHtml(f));
   const sh = document.getElementById("shout");
