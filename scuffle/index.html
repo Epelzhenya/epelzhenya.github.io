@@ -73,6 +73,7 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 .cta .gen{width:92px;flex-shrink:0;margin-bottom:-4px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 .stage{position:relative}
 .cameo{position:absolute;left:50%;bottom:-6px;width:96px;margin-left:-48px;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));animation:cam .45s cubic-bezier(.2,1.6,.4,1)}
+.cameo.toL{left:30%}.cameo.toR{left:70%}.cameo.attack{width:112px;margin-left:-56px;bottom:auto;top:-4px}.cameo.attack.toR{transform:scaleX(-1)}.cameo.smug.toL,.cameo.snack.toL{transform:scaleX(-1)}
 @keyframes cam{0%{transform:translateY(60px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .genEmpty{display:block;width:84px;margin:0 auto 8px}
 
@@ -492,7 +493,8 @@ function showResults(f, turn) {
   const lines = (f.log || []).filter((l) => l.t === turn && l.kind !== "start");
   if (!lines.length) return;
   S.resTurn = turn;
-  S.cameo = lines.some((l) => l.kind === "npc" && /геннад|gennad/i.test(l.text));
+  { const g = lines.find((l) => l.kind === "npc" && /геннад|gennad/i.test(l.text));
+    S.cameo = g ? { pose: /^[−-]/.test(g.delta || "") ? "attack" : /^\+/.test(g.delta || "") ? "snack" : "smug", side: g.whoSide } : false; }
   const sum = { L: 0, R: 0 };
   lines.forEach((l) => { if (!l.delta) return; const v = parseInt(l.delta.replace("−", "-"), 10) || 0; sum[l.whoSide === sd.L ? "L" : "R"] += v; });
   S.flash = {};
@@ -516,7 +518,7 @@ function render() {
   document.getElementById("rnd").textContent = f.status === "waiting" ? "—" : f.turn;
   const stEl = document.getElementById("stage"), locImg = LOC_ART[f.location];
   stEl.classList.toggle("loc", !!locImg); stEl.style.backgroundImage = locImg ? `url(img/${locImg})` : "";
-  setHTML(stEl, porHtml(sd.l, "L", f) + porHtml(sd.r, "R", f) + (S.cameo ? `<img class="cameo" src="${GENNADY}" alt="">` : ""));
+  setHTML(stEl, porHtml(sd.l, "L", f) + porHtml(sd.r, "R", f) + (S.cameo ? `<img class="cameo ${S.cameo.side === sd.L ? "toL" : S.cameo.side === sd.R ? "toR" : ""} ${S.cameo.pose}" src="img/npc_gennady_${S.cameo.pose}.webp" alt="">` : ""));
   setHTML(document.getElementById("comm"), commHtml(f, sd));
   setHTML(document.getElementById("ctl"), ctlHtml(f));
   const sh = document.getElementById("shout");
