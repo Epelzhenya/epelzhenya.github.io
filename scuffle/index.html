@@ -224,7 +224,7 @@ const NICK = RU ? { m1: "Капюшон", f1: "Жвачка", m2: "Розовы�
   : { m1: "Hoodie", f1: "Bubblegum", m2: "Pinky", f2: "Office", m3: "Crane Grandpa", f3: "Raincoat", m4: "Nerd", f4: "Granny", f5: "Influencer", f6: "Ballerina", m5: "Courier", m6: "Dad" };
 // bots get their own pictures later; until then each borrows a fighter
 const BOT_STANDIN = { bot_intern: "m1", bot_auntie: "f3", bot_gamer: "m1", bot_neighbor: "m3", bot_gymbro: "m2", bot_accountant: "f2", bot_yoga: "f1" };
-const BOT_ART = Object.fromEntries(["bot_intern","bot_auntie","bot_gamer","bot_neighbor","bot_gymbro","bot_accountant"].map((k) => [k, 1]));  // add bot_yoga when it arrives
+const BOT_ART = Object.fromEntries(["bot_intern","bot_auntie","bot_gamer","bot_neighbor","bot_gymbro","bot_accountant","bot_yoga"].map((k) => [k, 1]));
 const imgOf = (look) => LOOKS.includes(look) ? `img/fighter_${look}.webp` : BOT_ART[look] ? `img/${look}.webp` : `img/fighter_${BOT_STANDIN[look] || "m1"}.webp`;
 const GENNADY = "img/npc_gennady.webp";
 const NPC_ART = ["announcer","referee","boss","cleaner","sockman","replyall","cashier","samples","gate_agent","sleeper","gymguy","trainer","clown","attendant"];  // add keys as NPC images arrive
