@@ -226,7 +226,7 @@ const BOT_STANDIN = { bot_intern: "m1", bot_auntie: "f3", bot_gamer: "m1", bot_n
 const BOT_ART = {};
 const imgOf = (look) => LOOKS.includes(look) ? `img/fighter_${look}.webp` : BOT_ART[look] ? `img/${look}.webp` : `img/fighter_${BOT_STANDIN[look] || "m1"}.webp`;
 const GENNADY = "img/npc_gennady.webp";
-const LOC_ART = { arena: "loc_arena.webp" };  // add keys as location images arrive
+const LOC_ART = Object.fromEntries(["arena","laundromat","office","supermarket","airport","gym","kids_party","parking"].map((k) => [k, `loc_${k}.webp`]));
 const RED = "#FF5A5A", BLUE = "#7EA6FF";
 
 const T = RU ? {
